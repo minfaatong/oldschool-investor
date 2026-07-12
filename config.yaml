@@ -1,0 +1,41 @@
+# Trading Library RAG — Configuration
+# Edit this file to adjust model, performance, and output settings.
+# All values can be overridden via CLI flags.
+
+# ── LLM Model ──────────────────────────────────────────────────────────
+model:
+  # Path to GGUF model file
+  path: "~/Documents/llama-cpp-models/gemma-4-E4B-it-Q4_K_M.gguf"
+  # Number of GPU layers (-1 = all, 0 = CPU only)
+  gpu_layers: -1
+  # Context window size
+  context: 2048
+  # Max tokens to generate per ticker
+  max_tokens: 400
+  # Temperature (0.0 = deterministic, 0.2-0.5 = balanced)
+  temperature: 0.2
+
+# ── RAG ────────────────────────────────────────────────────────────────
+rag:
+  # Max RAG results to feed into LLM prompt per ticker
+  max_insights: 4
+  # Top-k results per RAG query
+  top_k: 2
+  # Number of RAG queries per ticker type
+  queries_per_type: 2
+
+# ── Output ─────────────────────────────────────────────────────────────
+output:
+  # Language: en or zh-CN
+  lang: "en"
+  # Generate PDF report (requires weasyprint)
+  pdf: false
+  # PDF output directory
+  pdf_dir: "~/Documents/trading-library-rag/reports"
+
+# ── Market Data ────────────────────────────────────────────────────────
+market:
+  # Yahoo Finance user agent
+  user_agent: "Mozilla/5.0"
+  # Timeout in seconds
+  timeout: 15
