@@ -46,6 +46,15 @@ results = col.query(
 
 17 files have no extractable text (scanned/image-only PDFs or DRM'd MOBIs). See README.md for the full list. These could be OCR'd later with tesseract if needed.
 
+## Investment Analysis Skill
+
+A Skill Workshop proposal (`trading-library-analysis`) captures the workflow for using this RAG:
+1. Pull live market data for tickers
+2. Query the RAG for relevant book wisdom
+3. Synthesize into buy/hold/sell verdicts with confidence levels
+
+See `WORKFLOW.md` for the quick reference, or apply the skill via the workshop.
+
 ## Maintenance
 
 - Run `python3 ingest_ebooks.py` to index new/changed books
