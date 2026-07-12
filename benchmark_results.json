@@ -128,21 +128,21 @@
   },
   "models": {
     "phi-4-mini": {
-      "path": "/home/ngcheewei/Documents/llama-cpp-models/Phi-4-mini-instruct-Q4_K_M.gguf",
+      "path": "~/Documents/llama-cpp-models/Phi-4-mini-instruct-Q4_K_M.gguf",
       "label": "Phi-4-mini 3.8B (Q4_K_M)",
       "gpu": -1,
       "size_gb": 2.3,
       "rank": 1
     },
     "gemma-4b": {
-      "path": "/home/ngcheewei/Documents/llama-cpp-models/gemma-4-E4B-it-Q4_K_M.gguf",
+      "path": "~/Documents/llama-cpp-models/gemma-4-E4B-it-Q4_K_M.gguf",
       "label": "Gemma 4B (Q4_K_M)",
       "gpu": -1,
       "size_gb": 4.7,
       "rank": 2
     },
     "qwen-1.5b": {
-      "path": "/home/ngcheewei/Documents/llama-cpp-models/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+      "path": "~/Documents/llama-cpp-models/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
       "label": "Qwen2.5-1.5B (Q4_K_M)",
       "gpu": 0,
       "size_gb": 1.1,

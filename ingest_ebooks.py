@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Ingest ebooks from /home/ngcheewei/Documents/ebooks/ into a ChromaDB RAG store.
+Ingest ebooks from ~/Documents/ebooks/ into a ChromaDB RAG store.
 Handles PDF, EPUB, MOBI, AZW. Deduplicates by file hash.
 Chunks text and embeds with sentence-transformers.
 """
@@ -27,12 +27,12 @@ from chromadb.config import Settings
 from sentence_transformers import SentenceTransformer
 
 # ── Config ──────────────────────────────────────────────────────────────
-EBOOKS_DIR = Path("/home/ngcheewei/Documents/ebooks")
-DB_DIR = Path("/home/ngcheewei/.openclaw/workspace/ebooks_rag_db")
+EBOOKS_DIR = Path("~/Documents/ebooks").expanduser()
+DB_DIR = Path(__file__).parent / "ebooks_rag_db"
 CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 200
 BATCH_SIZE = 32
-EXTRACTED_DIR = Path("/home/ngcheewei/.openclaw/workspace/ebooks_extracted")
+EXTRACTED_DIR = Path(__file__).parent / "ebooks_extracted"
 HASH_CACHE_FILE = EXTRACTED_DIR / "processed_hashes.json"
 MODEL_NAME = "all-MiniLM-L6-v2"
 PDF_TIMEOUT = 300  # seconds per PDF

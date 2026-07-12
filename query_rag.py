@@ -6,10 +6,11 @@ Usage:
 """
 
 import sys
+from pathlib import Path
 import chromadb
 from sentence_transformers import SentenceTransformer
 
-DB_PATH = "/home/ngcheewei/Documents/trading-library-rag/ebooks_rag_db"
+DB_PATH = Path(__file__).parent / "ebooks_rag_db"
 MODEL = "all-MiniLM-L6-v2"
 TOP_K = 5
 

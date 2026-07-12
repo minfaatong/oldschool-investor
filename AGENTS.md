@@ -15,7 +15,7 @@ See [README.md](README.md) for manual setup and full usage.
 
 ## Project Location
 
-- **Root:** `/home/ngcheewei/Documents/trading-library-rag/`
+- **Root:** `~/Documents/trading-library-rag/`
 - **Vector DB:** `./ebooks_rag_db/` (ChromaDB)
 - **Config:** `./config.yaml`
 - **Default model:** `~/Documents/llama-cpp-models/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf`
@@ -27,7 +27,7 @@ See [README.md](README.md) for manual setup and full usage.
 import chromadb
 from sentence_transformers import SentenceTransformer
 
-db = chromadb.PersistentClient("/home/ngcheewei/Documents/trading-library-rag/ebooks_rag_db")
+db = chromadb.PersistentClient("~/Documents/trading-library-rag/ebooks_rag_db")
 col = db.get_collection("ebooks")
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
@@ -39,7 +39,7 @@ results = col.query(
 
 ```bash
 # CLI
-python3 /home/ngcheewei/Documents/trading-library-rag/query_rag.py "your question" --top-k 3
+python3 ~/Documents/trading-library-rag/query_rag.py "your question" --top-k 3
 ```
 
 ## Layer 2 — Analysis Pipeline (AI-powered)
@@ -48,7 +48,7 @@ python3 /home/ngcheewei/Documents/trading-library-rag/query_rag.py "your questio
 
 ```bash
 # One command: market data → RAG → local LLM → verdict
-python3 /home/ngcheewei/Documents/trading-library-rag/analyze.py TICKERS...
+python3 ~/Documents/trading-library-rag/analyze.py TICKERS...
 
 # Examples
 python3 analyze.py SCHD BAC SPYD
@@ -60,7 +60,7 @@ python3 analyze.py AAPL --model ~/models/gguf --cpu
 
 ```bash
 # Start the web interface on http://localhost:7376
-python3 /home/ngcheewei/Documents/trading-library-rag/web/app.py
+python3 ~/Documents/trading-library-rag/web/app.py
 ```
 
 The web UI supports **both local GGUF models and cloud APIs** (DeepSeek, OpenAI, compatible).

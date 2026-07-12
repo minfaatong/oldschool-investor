@@ -116,7 +116,7 @@ trading-library-rag/
 
 ## Source
 
-Ebooks live at `/home/ngcheewei/Documents/ebooks/`. The RAG index is a derivative — source files remain unmodified.
+Ebooks live at `~/Documents/ebooks/`. The RAG index is a derivative — source files remain unmodified.
 
 ## Known Gaps
 
