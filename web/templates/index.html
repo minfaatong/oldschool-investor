@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trading Library RAG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f11;
+  --surface: #1a1a1e;
+  --surface2: #24242a;
+  --accent: #e94560;
+  --green: #2ecc71;
+  --yellow: #f39c12;
+  --red: #e74c3c;
+  --text: #e8e8e8;
+  --text2: #888;
+  --radius: 8px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+header {
+  border-bottom: 1px solid var(--surface2);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header h1 { font-size: 18px; color: #fff; }
+header h1 span { color: var(--accent); }
+header .subtitle { color: var(--text2); font-size: 12px; }
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; margin-bottom: 24px; }
+.tab {
+  padding: 8px 20px;
+  background: var(--surface);
+  border: 1px solid var(--surface2);
+  border-radius: var(--radius) var(--radius) 0 0;
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 13px;
+  transition: 0.15s;
+}
+.tab:hover { color: var(--text); background: var(--surface2); }
+.tab.active { background: var(--surface2); color: #fff; border-color: var(--accent); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Card */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--surface2);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.card h2 { font-size: 15px; margin-bottom: 12px; color: #fff; }
+.card h2 span { color: var(--text2); font-weight: normal; }
+
+/* Inputs */
+input[type="text"], textarea, select {
+  background: var(--surface2);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 10px 14px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  width: 100%;
+  transition: 0.15s;
+}
+input[type="text"]:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+textarea { resize: vertical; min-height: 60px; font-size: 13px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 6px;
+  border: none;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: 0.15s;
+  font-weight: 500;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #d1334e; }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--surface2); }
+.btn-secondary:hover { background: #333; }
+
+/* Tags */
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.tag-green { background: var(--green); color: #fff; }
+.tag-yellow { background: var(--yellow); color: #222; }
+.tag-red { background: var(--red); color: #fff; }
+.tag-gray { background: var(--surface2); color: var(--text2); }
+
+/* Status badge */
+.badge {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.badge-green { background: var(--green); }
+.badge-yellow { background: var(--yellow); }
+.badge-red { background: var(--red); }
+
+/* Pre */
+pre {
+  background: var(--surface2);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+/* Grid */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+
+/* History item */
+.history-item {
+  padding: 12px 16px;
+  border: 1px solid var(--surface2);
+  border-radius: 6px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.history-item:hover { border-color: var(--accent); }
+.history-item .tickers { font-weight: 600; }
+.history-item .meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* Loading */
+.spinner {
+  display: inline-block; width: 16px; height: 16px;
+  border: 2px solid var(--surface2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading { text-align: center; padding: 40px; color: var(--text2); }
+
+/* Analysis result */
+.result-section { margin: 12px 0; }
+.result-section h3 { font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+.verdict-big { font-size: 28px; font-weight: 700; }
+.verdict-big.buy { color: var(--green); }
+.verdict-big.hold { color: var(--yellow); }
+.verdict-big.sell { color: var(--red); }
+.verdict-big.trim { color: var(--yellow); }
+.verdict-big.accumulate { color: var(--green); }
+
+/* Ticker input chips */
+.ticker-input-wrap {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+}
+.ticker-input-wrap input { flex: 1; min-width: 120px; }
+.ticker-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--surface2); padding: 4px 10px; border-radius: 4px;
+  font-size: 12px; font-weight: 600;
+}
+.ticker-chip .remove {
+  cursor: pointer; color: var(--text2); font-size: 14px;
+}
+.ticker-chip .remove:hover { color: var(--accent); }
+
+/* Search results */
+.search-result {
+  border-left: 3px solid var(--accent);
+  padding: 8px 14px; margin: 8px 0;
+  background: var(--surface2); border-radius: 0 6px 6px 0;
+}
+.search-result .source { font-size: 11px; color: var(--text2); }
+</style>
+</head>
+<body>
+  <header>
+    <h1><span>📚</span> Trading Library RAG</h1>
+    <span class="subtitle">110+ ebooks · Local LLM · Offline</span>
+  </header>
+
+  <div class="container">
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('analyze')">🔍 Analyze</div>
+      <div class="tab" onclick="switchTab('search')">📖 Search Library</div>
+      <div class="tab" onclick="switchTab('history')">📋 History</div>
+    </div>
+
+    <!-- Analyze Tab -->
+    <div id="tab-analyze" class="tab-content active">
+      <div class="card">
+        <h2>Analyze Tickers</h2>
+        <p style="color:var(--text2);margin-bottom:12px;">
+          Enter ticker symbols to analyze via RAG + local LLM.
+        </p>
+        <div class="ticker-input-wrap">
+          <input type="text" id="ticker-input" placeholder="e.g. SCHD BAC INTC" onkeydown="onTickerKey(event)">
+          <button class="btn btn-primary" onclick="addTickers()">Add</button>
+        </div>
+        <div style="margin: 10px 0; display: flex; gap: 6px; flex-wrap: wrap;" id="ticker-chips"></div>
+        <div style="margin-top: 12px; display: flex; gap: 8px; align-items: center;">
+          <select id="lang-select" style="width:auto;background:var(--surface2);padding:8px;border-radius:6px;border:1px solid var(--surface2);color:var(--text);font-size:13px;">
+            <option value="en">English</option>
+            <option value="zh-CN">中文</option>
+          </select>
+          <button class="btn btn-primary" onclick="runAnalysis()" id="analyze-btn">▶ Run Analysis</button>
+        </div>
+      </div>
+      <div id="analysis-result"></div>
+    </div>
+
+    <!-- Search Tab -->
+    <div id="tab-search" class="tab-content">
+      <div class="card">
+        <h2>Search the Library</h2>
+        <p style="color:var(--text2);margin-bottom:12px;">
+          Semantic search over 115K chunks from 110+ trading books.
+        </p>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="search-input" placeholder="e.g. trailing stop loss, margin of safety, trading psychology" onkeydown="if(event.key==='Enter')doSearch()">
+          <button class="btn btn-primary" onclick="doSearch()">Search</button>
+        </div>
+      </div>
+      <div id="search-result"></div>
+    </div>
+
+    <!-- History Tab -->
+    <div id="tab-history" class="tab-content">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2>Analysis History</h2>
+          <button class="btn btn-secondary" onclick="loadHistory()">↻ Refresh</button>
+        </div>
+      </div>
+      <div id="history-list"></div>
+      <div id="history-detail"></div>
+    </div>
+
+    <!-- Stats footer -->
+    <div style="text-align:center;padding:20px;color:var(--text2);font-size:12px;" id="stats-bar">
+      Loading stats...
+    </div>
+  </div>
+
+<script>
+// ── Tab switching ───────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.tab[onclick*="${name}"]`).classList.add('active');
+  document.getElementById(`tab-${name}`).classList.add('active');
+  if (name === 'history') loadHistory();
+  if (name === 'search') document.getElementById('search-input').focus();
+}
+
+// ── Ticker input ────────────────────────────────────────────────────
+const tickers = [];
+
+function addTickers() {
+  const input = document.getElementById('ticker-input');
+  const vals = input.value.toUpperCase().replace(/,/g,' ').split(/\s+/).filter(Boolean);
+  for (const v of vals) {
+    if (!tickers.includes(v)) tickers.push(v);
+  }
+  input.value = '';
+  renderChips();
+}
+
+function onTickerKey(e) {
+  if (e.key === 'Enter') addTickers();
+}
+
+function removeTicker(t) {
+  const idx = tickers.indexOf(t);
+  if (idx > -1) tickers.splice(idx, 1);
+  renderChips();
+}
+
+function renderChips() {
+  const el = document.getElementById('ticker-chips');
+  el.innerHTML = tickers.map(t => `<span class="ticker-chip">${t}<span class="remove" onclick="removeTicker('${t}')">×</span></span>`).join('');
+}
+
+// ── Analyze ─────────────────────────────────────────────────────────
+async function runAnalysis() {
+  if (tickers.length === 0) { alert('Add at least one ticker.'); return; }
+  const btn = document.getElementById('analyze-btn');
+  const resultDiv = document.getElementById('analysis-result');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Analyzing...';
+  resultDiv.innerHTML = '<div class="loading"><span class="spinner"></span><br>Running RAG queries + LLM inference...<br><small style="color:var(--text2)">This takes ~60s per ticker</small></div>';
+
+  try {
+    const resp = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ tickers, lang: document.getElementById('lang-select').value })
+    });
+    const data = await resp.json();
+    if (data.error) {
+      resultDiv.innerHTML = `<div class="card"><div class="badge badge-red"></div> Error: ${data.error}</div>`;
+      return;
+    }
+    resultDiv.innerHTML = '<div class="card">';
+    if (data.status === 'error') {
+      resultDiv.innerHTML += `<p><span class="badge badge-red"></span> Analysis had errors</p>`;
+    }
+    resultDiv.innerHTML += `<pre>${escapeHtml(data.output)}</pre>`;
+    resultDiv.innerHTML += '</div>';
+  } catch (e) {
+    resultDiv.innerHTML = `<div class="card"><span class="badge badge-red"></span> Network error: ${e.message}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '▶ Run Analysis';
+  }
+}
+
+// ── Search ──────────────────────────────────────────────────────────
+async function doSearch() {
+  const q = document.getElementById('search-input').value.trim();
+  if (!q) return;
+  const resultDiv = document.getElementById('search-result');
+  resultDiv.innerHTML = '<div class="loading"><span class="spinner"></span> Searching...</div>';
+  try {
+    const resp = await fetch('/api/search', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ query: q, top_k: 5 })
+    });
+    const data = await resp.json();
+    // Parse the raw output into chunks
+    const lines = (data.raw || '').split('\n');
+    let html = '<div class="card"><h2>Results</h2>';
+    let current = '';
+    for (const line of lines) {
+      if (line.startsWith('[1]') || line.startsWith('[2]') || line.startsWith('[3]') || line.startsWith('[4]') || line.startsWith('[5]')) {
+        if (current) html += `<div class="search-result">${current}</div>`;
+        current = '';
+      }
+      current += escapeHtml(line) + '\n';
+    }
+    if (current) html += `<div class="search-result">${current}</div>`;
+    html += '</div>';
+    resultDiv.innerHTML = html;
+  } catch (e) {
+    resultDiv.innerHTML = `<div class="card"><span class="badge badge-red"></span> Error: ${e.message}</div>`;
+  }
+}
+
+// ── History ─────────────────────────────────────────────────────────
+async function loadHistory() {
+  const listDiv = document.getElementById('history-list');
+  const detailDiv = document.getElementById('history-detail');
+  detailDiv.innerHTML = '';
+  listDiv.innerHTML = '<div class="loading"><span class="spinner"></span> Loading...</div>';
+  try {
+    const resp = await fetch('/api/history');
+    const history = await resp.json();
+    if (history.length === 0) {
+      listDiv.innerHTML = '<div class="card"><p style="color:var(--text2)">No analysis history yet.</p></div>';
+      return;
+    }
+    listDiv.innerHTML = history.map(h => `
+      <div class="history-item" onclick="viewHistory('${h.id}')">
+        <div class="tickers">${h.tickers.join(' · ')}</div>
+        <div class="meta">
+          <span class="badge ${h.status === 'done' ? 'badge-green' : h.status === 'error' ? 'badge-red' : 'badge-yellow'}"></span>
+          ${h.status} · ${new Date(h.timestamp).toLocaleString()}
+        </div>
+      </div>
+    `).join('');
+  } catch (e) {
+    listDiv.innerHTML = `<div class="card">Error: ${e.message}</div>`;
+  }
+}
+
+async function viewHistory(id) {
+  const detailDiv = document.getElementById('history-detail');
+  detailDiv.innerHTML = '<div class="loading"><span class="spinner"></span></div>';
+  try {
+    const resp = await fetch(`/api/history/${id}`);
+    const h = await resp.json();
+    detailDiv.innerHTML = `
+      <div class="card">
+        <h2>${h.tickers.join(' · ')} <span>${new Date(h.timestamp).toLocaleString()}</span></h2>
+        <div style="margin-bottom:8px;">
+          <span class="tag ${h.status === 'done' ? 'tag-green' : h.status === 'error' ? 'tag-red' : 'tag-yellow'}">${h.status}</span>
+          <span class="tag tag-gray">${h.lang}</span>
+        </div>
+        <pre>${escapeHtml(h.output)}</pre>
+        ${h.stderr ? `<details><summary style="cursor:pointer;color:var(--text2);margin-top:8px;">Stderr</summary><pre style="margin-top:4px;">${escapeHtml(h.stderr)}</pre></details>` : ''}
+      </div>
+    `;
+  } catch (e) {
+    detailDiv.innerHTML = `<div class="card">Error: ${e.message}</div>`;
+  }
+}
+
+// ── Stats ───────────────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const resp = await fetch('/api/stats');
+    const s = await resp.json();
+    document.getElementById('stats-bar').innerHTML =
+      `📚 ${s.chunks.toLocaleString()} chunks · 💾 ${s.db_size_gb} GB · 📋 ${s.history_count} analyses`;
+  } catch (_) {
+    document.getElementById('stats-bar').innerHTML = '📚 Trading Library RAG';
+  }
+}
+loadStats();
+
+function escapeHtml(t) {
+  const d = document.createElement('div');
+  d.textContent = t;
+  return d.innerHTML;
+}
+</script>
+</body>
+</html>
