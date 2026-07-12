@@ -82,7 +82,7 @@ pre{background:var(--surface2);border-radius:6px;padding:12px 16px;font-size:12p
 .step-num{font-size:18px;font-weight:700;color:var(--accent);line-height:36px;min-width:24px;text-align:center}
 </style></head><body>
 <header>
-<div><h1><span>📚</span> Trading Library RAG</h1><span class="sub" data-i18n="subtitle">110+ ebooks · Offline LLM · Cloud API</span></div>
+<div><h1><span>📚</span> <span data-i18n="app-title">Trading Library RAG</span></h1><span class="sub" data-i18n="subtitle">110+ ebooks · Offline LLM · Cloud API</span></div>
 <div style="display:flex;gap:8px;align-items:center">
 <span id="model-badge" class="tag tag-gray">⚙️...</span>
 <button class="btn btn-secondary btn-sm" onclick="switchTab('settings')">⚙️</button>
@@ -166,9 +166,9 @@ pre{background:var(--surface2);border-radius:6px;padding:12px 16px;font-size:12p
 <label data-i18n="settings-mode">Mode</label>
 <div class="flex">
 <select id="config-mode" onchange="onModeChange()" style="max-width:400px">
-<option value="local">🖥️ Local — Qwen2.5-1.5B (CPU, free, offline)</option>
-<option value="gpu">🎮 GPU — Gemma 4B / Phi-4-mini (better, needs NVIDIA)</option>
-<option value="cloud">☁️ Cloud API — DeepSeek / OpenAI / compatible</option>
+<option value="local">🖥️ <span data-i18n="mode-local">Local — Qwen2.5-1.5B (CPU, free, offline)</span></option>
+<option value="gpu">🎮 <span data-i18n="mode-gpu">GPU — Gemma 4B / Phi-4-mini (better, needs NVIDIA)</span></option>
+<option value="cloud">☁️ <span data-i18n="mode-cloud">Cloud API — DeepSeek / OpenAI / compatible</span></option>
 </select>
 </div>
 </div>
@@ -185,9 +185,9 @@ pre{background:var(--surface2);border-radius:6px;padding:12px 16px;font-size:12p
 <label data-i18n="settings-gpu">GPU Layers</label>
 <div class="flex">
 <select id="config-gpu-layers" style="max-width:300px">
-<option value="0">🚫 CPU only (~2GB RAM)</option>
-<option value="-1">🚀 All GPU (~6-8GB VRAM)</option>
-<option value="20">⚖️ 20 layers GPU (balanced)</option>
+<option value="0">🚫 <span data-i18n="gpu-cpu">CPU only (~2GB RAM)</span></option>
+<option value="-1">🚀 <span data-i18n="gpu-all">All GPU (~6-8GB VRAM)</span></option>
+<option value="20">⚖️ <span data-i18n="gpu-balanced">20 layers GPU (balanced)</span></option>
 </select>
 </div>
 </div>
@@ -559,6 +559,7 @@ async function saveConfig(){
 // ── i18n ──
 const i18n = {
   en: {
+    'app-title': 'Trading Library RAG',
     subtitle: '110+ ebooks · Offline LLM · Cloud API',
     'tab-analyze': '🔍 Analyze',
     'tab-search': '📖 Search',
@@ -607,12 +608,19 @@ const i18n = {
     'sys-db': 'Database',
     'sys-history': 'Analyses Saved',
     'sys-model': 'Active Model',
+    'mode-local': 'Local — Qwen2.5-1.5B (CPU, free, offline)',
+    'mode-gpu': 'GPU — Gemma 4B / Phi-4-mini (better, needs NVIDIA)',
+    'mode-cloud': 'Cloud API — DeepSeek / OpenAI / compatible',
+    'gpu-cpu': 'CPU only (~2GB RAM)',
+    'gpu-all': 'All GPU (~6-8GB VRAM)',
+    'gpu-balanced': '20 layers GPU (balanced)',
     'stats': '📚 {chunks} chunks · 💾 {db} · 📋 {history} analyses',
     'results-title': 'Results',
     'history-empty': 'No history.',
     'loading-analysis': 'Running analysis...',
   },
   'zh-CN': {
+    'app-title': '交易图书馆 RAG',
     subtitle: '110+ 本电子书 · 离线 LLM · 云端 API',
     'tab-analyze': '🔍 分析',
     'tab-search': '📖 搜索',
@@ -661,6 +669,12 @@ const i18n = {
     'sys-db': '数据库',
     'sys-history': '分析记录',
     'sys-model': '当前模型',
+    'mode-local': '本地 — Qwen2.5-1.5B (CPU, 免费, 离线)',
+    'mode-gpu': 'GPU — Gemma 4B / Phi-4-mini (更强, 需 NVIDIA)',
+    'mode-cloud': '云端 API — DeepSeek / OpenAI / 兼容服务',
+    'gpu-cpu': '仅 CPU (~2GB 内存)',
+    'gpu-all': '全部 GPU (~6-8GB 显存)',
+    'gpu-balanced': '20 层 GPU (均衡)',
     'stats': '📚 {chunks} 数据块 · 💾 {db} · 📋 {history} 条分析',
     'results-title': '分析结果',
     'history-empty': '暂无历史记录。',
