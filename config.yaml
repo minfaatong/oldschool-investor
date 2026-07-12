@@ -5,9 +5,13 @@
 # ── LLM Model ──────────────────────────────────────────────────────────
 model:
   # Path to GGUF model file
-  path: "~/Documents/llama-cpp-models/gemma-4-E4B-it-Q4_K_M.gguf"
+  # Default: Qwen2.5-1.5B (CPU-friendly, best quality-per-resource)
+  # Alternatives:
+  #   GPU: ~/Documents/llama-cpp-models/gemma-4-E4B-it-Q4_K_M.gguf
+  #   GPU: ~/Documents/llama-cpp-models/Phi-4-mini-instruct-Q4_K_M.gguf
+  path: "~/Documents/llama-cpp-models/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf"
   # Number of GPU layers (-1 = all, 0 = CPU only)
-  gpu_layers: -1
+  gpu_layers: 0
   # Context window size
   context: 2048
   # Max tokens to generate per ticker

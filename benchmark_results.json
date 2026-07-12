@@ -1,0 +1,152 @@
+{
+  "results": {
+    "phi-4-mini": {
+      "model": "phi-4-mini",
+      "tickers": {
+        "SCHD": {
+          "time_seconds": 81.7,
+          "max_ram_mb": 4037,
+          "verdict": "HOLD",
+          "confidence": 65,
+          "has_error": false,
+          "output_length": 913,
+          "error": ""
+        },
+        "BAC": {
+          "time_seconds": 95.0,
+          "max_ram_mb": 4037,
+          "verdict": "HOLD",
+          "confidence": 65,
+          "has_error": false,
+          "output_length": 1350,
+          "error": ""
+        },
+        "SPYD": {
+          "time_seconds": 87.2,
+          "max_ram_mb": 4037,
+          "verdict": "HOLD",
+          "confidence": 65,
+          "has_error": false,
+          "output_length": 1134,
+          "error": ""
+        }
+      }
+    },
+    "gemma-4b": {
+      "model": "gemma-4b",
+      "tickers": {
+        "SCHD": {
+          "time_seconds": 98.3,
+          "max_ram_mb": 7339,
+          "verdict": "HOLD",
+          "confidence": 85,
+          "has_error": false,
+          "output_length": 1419,
+          "error": ""
+        },
+        "BAC": {
+          "time_seconds": 99.9,
+          "max_ram_mb": 7339,
+          "verdict": "HOLD",
+          "confidence": 65,
+          "has_error": false,
+          "output_length": 1382,
+          "error": ""
+        },
+        "SPYD": {
+          "time_seconds": 101.3,
+          "max_ram_mb": 7339,
+          "verdict": "HOLD",
+          "confidence": 65,
+          "has_error": false,
+          "output_length": 1510,
+          "error": ""
+        }
+      }
+    },
+    "qwen-1.5b": {
+      "model": "qwen-1.5b",
+      "tickers": {
+        "SCHD": {
+          "time_seconds": 56.8,
+          "max_ram_mb": 1883,
+          "verdict": "HOLD",
+          "confidence": 85,
+          "has_error": false,
+          "output_length": 1474,
+          "error": ""
+        },
+        "BAC": {
+          "time_seconds": 53.2,
+          "max_ram_mb": 1883,
+          "verdict": "HOLD",
+          "confidence": 85,
+          "has_error": false,
+          "output_length": 1420,
+          "error": ""
+        },
+        "SPYD": {
+          "time_seconds": 56.0,
+          "max_ram_mb": 1883,
+          "verdict": "HOLD",
+          "confidence": 85,
+          "has_error": false,
+          "output_length": 1555,
+          "error": ""
+        }
+      }
+    }
+  },
+  "scores": {
+    "phi-4-mini": {
+      "total_time_s": 263.9,
+      "avg_time_s": 87.96666666666665,
+      "peak_ram_mb": 4037,
+      "errors": 0,
+      "avg_confidence": 65.0,
+      "quality_score": 65.0,
+      "model_size_gb": 2.3
+    },
+    "gemma-4b": {
+      "total_time_s": 299.5,
+      "avg_time_s": 99.83333333333333,
+      "peak_ram_mb": 7339,
+      "errors": 0,
+      "avg_confidence": 71.7,
+      "quality_score": 71.7,
+      "model_size_gb": 4.7
+    },
+    "qwen-1.5b": {
+      "total_time_s": 166.0,
+      "avg_time_s": 55.333333333333336,
+      "peak_ram_mb": 1883,
+      "errors": 0,
+      "avg_confidence": 85.0,
+      "quality_score": 85.0,
+      "model_size_gb": 1.1
+    }
+  },
+  "models": {
+    "phi-4-mini": {
+      "path": "/home/ngcheewei/Documents/llama-cpp-models/Phi-4-mini-instruct-Q4_K_M.gguf",
+      "label": "Phi-4-mini 3.8B (Q4_K_M)",
+      "gpu": -1,
+      "size_gb": 2.3,
+      "rank": 1
+    },
+    "gemma-4b": {
+      "path": "/home/ngcheewei/Documents/llama-cpp-models/gemma-4-E4B-it-Q4_K_M.gguf",
+      "label": "Gemma 4B (Q4_K_M)",
+      "gpu": -1,
+      "size_gb": 4.7,
+      "rank": 2
+    },
+    "qwen-1.5b": {
+      "path": "/home/ngcheewei/Documents/llama-cpp-models/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+      "label": "Qwen2.5-1.5B (Q4_K_M)",
+      "gpu": 0,
+      "size_gb": 1.1,
+      "rank": 3
+    }
+  }
+}
