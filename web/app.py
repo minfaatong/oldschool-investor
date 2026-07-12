@@ -321,7 +321,6 @@ def render_markdown(text):
     from markdown_it import MarkdownIt
     md = MarkdownIt()
     html = md.render(text)
-    # Style it for the dark report
     return f'''<div class="md-body">
 {html}
 </div>'''
@@ -333,10 +332,17 @@ def gen_pdf():
     d = request.json or {}
     content = d.get("content", "")
     tickers = d.get("tickers", "analysis")
+    lang = d.get("lang", "en")
     try:
         from weasyprint import HTML
     except ImportError:
         return jsonify({"error": "weasyprint not installed"}), 500
+
+    title = "📊 分析报告" if lang == "zh-CN" else "📊 Analysis"
+    if tickers:
+        label = "" if isinstance(tickers, str) else ", ".join(tickers)
+        title = f"📊 分析：{label}" if lang == "zh-CN" else f"📊 Analysis: {label}"
+
     pdf_dir = DATA / "reports"
     pdf_dir.mkdir(parents=True, exist_ok=True)
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -357,7 +363,7 @@ blockquote{{border-left:4px solid #e94560;padding:4px 14px;margin:8px 0;color:#5
 .md-body strong{{color:#1a1a2e}}
 .md-body em{{color:#666}}
 </style>
-<h1>📊 Analysis: {', '.join(tickers)}</h1>
+<h1>{title}</h1>
 <p style="color:#888">{datetime.now().strftime('%Y-%m-%d %H:%M')} GMT+8</p>
 {rendered}</html>"""
     HTML(string=h).write_pdf(str(fp))

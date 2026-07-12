@@ -393,7 +393,7 @@ async function exportPDF(){
   if(!lastOutput)return
   const btn=document.getElementById('export-pdf-btn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span>';
   try{
-    const r=await fetch('/api/pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:lastOutput,tickers:lastTickers})});
+    const r=await fetch('/api/pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:lastOutput,tickers:lastTickers,lang:document.getElementById('lang-select').value})});
     const d=await r.json();
     if(d.error){toast('PDF: '+d.error);return}
     const a=document.createElement('a');a.href=`/api/reports/${d.name}`;a.download=d.name;a.click();toast('✅ PDF saved')
@@ -431,7 +431,7 @@ async function viewHistory(id){
 }
 async function exportHistPDF(id){
   const h=await(await fetch(`/api/history/${id}`)).json();
-  const d=await(await fetch('/api/pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:h.output,tickers:h.tickers})})).json();
+  const d=await(await fetch('/api/pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:h.output,tickers:h.tickers,lang:h.lang||'en'})})).json();
   if(d.error){toast('PDF: '+d.error);return}
   const a=document.createElement('a');a.href=`/api/reports/${d.name}`;a.download=d.name;a.click();toast('✅ PDF')
 }
@@ -442,7 +442,9 @@ async function loadConfig(){
     const r=await fetch('/api/config');const c=await r.json();const m=c.model||{};
     document.getElementById('config-model-path').value=m.path||'';
     document.getElementById('config-gpu-layers').value=m.gpu_layers===undefined?'0':String(m.gpu_layers);
-    document.getElementById('config-lang').value=c.output?.lang||'en';
+    const savedLang = c.output?.lang || 'en';
+    document.getElementById('config-lang').value = savedLang;
+    document.getElementById('lang-select').value = savedLang;
     document.getElementById('config-api-url').value=m.api_url||'https://api.deepseek.com/v1';
     document.getElementById('config-api-key').value=m.api_key||'';
     if(m.api_url&&m.api_key){document.getElementById('config-mode').value='cloud'}else if(m.gpu_layers===-1){document.getElementById('config-mode').value='gpu'}else{document.getElementById('config-mode').value='local'}
@@ -519,7 +521,9 @@ async function testCloudConn(){
 
 async function saveConfig(){
   const mode=document.getElementById('config-mode').value;
-  const cfg={model:{},output:{lang:document.getElementById('config-lang').value}};
+  const lang = document.getElementById('config-lang').value;
+  const cfg={model:{},output:{lang}};
+  document.getElementById('lang-select').value = lang;
   if(mode==='cloud'){
     cfg.model.api_url=document.getElementById('config-api-url').value.trim();
     cfg.model.api_key=document.getElementById('config-api-key').value.trim();
