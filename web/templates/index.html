@@ -165,7 +165,7 @@ pre{background:var(--surface2);border-radius:6px;padding:12px 16px;font-size:12p
 <div class="cfg-row">
 <label data-i18n="settings-mode">Mode</label>
 <div class="flex">
-<select id="config-mode" onchange="onModeChange()" style="max-width:400px">
+<select id="config-mode" data-i18n-labels="mode-local,mode-gpu,mode-cloud" onchange="onModeChange()" style="max-width:400px">
 <option value="local">🖥️ Local — Qwen2.5-1.5B (CPU, free, offline)</option>
 <option value="gpu">🎮 GPU — Gemma 4B / Phi-4-mini (better, needs NVIDIA)</option>
 <option value="cloud">☁️ Cloud API — DeepSeek / OpenAI / compatible</option>
@@ -184,7 +184,7 @@ pre{background:var(--surface2);border-radius:6px;padding:12px 16px;font-size:12p
 <div class="cfg-row">
 <label data-i18n="settings-gpu">GPU Layers</label>
 <div class="flex">
-<select id="config-gpu-layers" style="max-width:300px">
+<select id="config-gpu-layers" data-i18n-labels="gpu-cpu,gpu-all,gpu-balanced" style="max-width:300px">
 <option value="0">🚫 CPU only (~2GB RAM)</option>
 <option value="-1">🚀 All GPU (~6-8GB VRAM)</option>
 <option value="20">⚖️ 20 layers GPU (balanced)</option>
@@ -692,31 +692,29 @@ function applyLangUI(lang){
     const key = el.getAttribute('data-i18n-placeholder');
     if (labels[key]) el.placeholder = labels[key];
   });
-  // Translate <select> options (can't nest elements inside <option>)
-  document.querySelectorAll('select[data-i18n-options]').forEach(sel => {
-    const prefix = sel.getAttribute('data-i18n-options');
-    Array.from(sel.options).forEach(opt => {
-      const key = prefix + '-' + opt.value;
-      if (labels[key]) opt.text = opt.text.replace(/ .*/, ' ' + labels[key]);
+  // Translate <select> options via data-i18n-labels mapping on the <select> element
+  // Each select has data-i18n-labels="mode-local,mode-gpu,mode-cloud" or similar
+  // We store the originals on first call, then always rebuild
+  if (!window._selectOrigins) {
+    window._selectOrigins = {};
+    document.querySelectorAll('select[data-i18n-labels]').forEach(sel => {
+      const id = sel.id;
+      window._selectOrigins[id] = Array.from(sel.options).map(o => o.text);
     });
-  });
-  // Also translate option texts directly: find each select, map value->i18n key
-  const selectMap = {
-    'config-mode': ['mode-local','mode-gpu','mode-cloud'],
-    'config-gpu-layers': ['gpu-cpu','gpu-all','gpu-balanced'],
-  };
-  for (const [selId, keys] of Object.entries(selectMap)) {
-    const sel = document.getElementById(selId);
-    if (!sel) continue;
+  }
+  document.querySelectorAll('select[data-i18n-labels]').forEach(sel => {
+    const keys = sel.getAttribute('data-i18n-labels').split(',');
+    const origins = window._selectOrigins[sel.id] || Array.from(sel.options).map(o => o.text);
     Array.from(sel.options).forEach((opt, i) => {
       const k = keys[i];
       if (k && labels[k]) {
-        // Keep the emoji prefix, replace the text after
-        const emoji = opt.text.match(/^([^\w]+)/);
+        // Always rebuild from original: keep emoji prefix from original, replace rest
+        const orig = origins[i] || '';
+        const emoji = orig.match(/^(\P{L}+)/u);
         opt.text = (emoji ? emoji[1] : '') + labels[k];
       }
     });
-  }
+  });
 }
 
 const curLang = () => document.getElementById('lang-select').value || 'en';
