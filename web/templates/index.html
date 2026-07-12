@@ -76,6 +76,10 @@ pre{background:var(--surface2);border-radius:6px;padding:12px 16px;font-size:12p
 .tkr{font-weight:600;color:var(--accent)}
 .badge-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--surface2)}
 .md-render a,.md-render a:visited{color:var(--accent)}
+.step-row{display:flex;align-items:flex-start;gap:10px;margin:8px 0}
+.step-row .input-group{flex:1}
+.step-row .action-bar{margin-top:0}
+.step-num{font-size:18px;font-weight:700;color:var(--accent);line-height:36px;min-width:24px;text-align:center}
 </style></head><body>
 <header>
 <div><h1><span>📚</span> Trading Library RAG</h1><span class="sub" data-i18n="subtitle">110+ ebooks · Offline LLM · Cloud API</span></div>
@@ -97,19 +101,30 @@ pre{background:var(--surface2);border-radius:6px;padding:12px 16px;font-size:12p
 <div class="card">
 <h2 data-i18n="analyze-title">🔍 Run Analysis</h2>
 <p data-i18n="analyze-desc">Type tickers then click <b>▶ Run</b>. Uses RAG + your configured AI model.</p>
+<div class="step-row">
+<span class="step-num">①</span>
 <div class="input-group">
 <input type="text" id="ticker-input" data-i18n-placeholder="ticker-placeholder" placeholder="e.g. SCHD, BAC, INTC, IAU, AAPL" onkeydown="if(event.key==='Enter')addTickers()">
+</div>
+</div>
+<div class="step-row">
+<span class="step-num">②</span>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
 <button class="btn btn-secondary" data-i18n="ticker-add" onclick="addTickers()">➕ Add</button>
 <button class="btn btn-secondary" data-i18n="ticker-clear" onclick="clearTickers()">✕ Clear</button>
 </div>
+</div>
 <div style="margin:10px 0;display:flex;gap:6px;flex-wrap:wrap" id="ticker-chips"></div>
-<div class="action-bar">
+<div class="step-row">
+<span class="step-num">③</span>
+<div class="action-bar" style="margin-top:0">
 <select id="lang-select" style="width:auto;background:var(--surface2);padding:8px;border-radius:6px;border:1px solid var(--surface2);color:var(--text);font-size:13px">
 <option value="en">🇬🇧 English</option>
 <option value="zh-CN">🇨🇳 中文</option>
 </select>
 <button class="btn btn-primary" data-i18n="analyze-run" onclick="runAnalysis()" id="analyze-btn">▶ Run Analysis</button>
 <button class="btn btn-secondary" data-i18n="export-pdf" id="export-pdf-btn" style="display:none" onclick="exportPDF()">📄 PDF</button>
+</div>
 </div>
 </div>
 <div id="analysis-result"></div>
@@ -377,7 +392,7 @@ async function runAnalysis(){
   btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Running...';
   document.getElementById('export-pdf-btn').style.display='none';
   const rd=document.getElementById('analysis-result');
-  rd.innerHTML='<div class="loading"><span class="spinner"></span><br>Running analysis...</div>';
+  rd.innerHTML='<div class="loading"><span class="spinner"></span><br>'+esc(i18n[curLang()]['loading-analysis']||'Running analysis...')+'</div>';
   try{
     const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tickers,lang:document.getElementById('lang-select').value})});
     const d=await r.json();
@@ -592,8 +607,10 @@ const i18n = {
     'sys-db': 'Database',
     'sys-history': 'Analyses Saved',
     'sys-model': 'Active Model',
+    'stats': '📚 {chunks} chunks · 💾 {db} · 📋 {history} analyses',
     'results-title': 'Results',
     'history-empty': 'No history.',
+    'loading-analysis': 'Running analysis...',
   },
   'zh-CN': {
     subtitle: '110+ 本电子书 · 离线 LLM · 云端 API',
@@ -644,8 +661,10 @@ const i18n = {
     'sys-db': '数据库',
     'sys-history': '分析记录',
     'sys-model': '当前模型',
+    'stats': '📚 {chunks} 数据块 · 💾 {db} · 📋 {history} 条分析',
     'results-title': '分析结果',
     'history-empty': '暂无历史记录。',
+    'loading-analysis': '正在分析...',
   }
 };
 
@@ -668,7 +687,8 @@ async function loadStats(){
   try{
     const s=await(await fetch('/api/stats')).json();
     const c=(s.chunks||0).toLocaleString(),d=s.db_gb!==undefined?s.db_gb+' GB':'—',h=s.history||'0';
-    document.getElementById('stats-bar').innerHTML=`📚 ${c} chunks · 💾 ${d} · 📋 ${h} analyses`;
+    const tpl = i18n[curLang()]['stats'];
+    document.getElementById('stats-bar').innerHTML = tpl.replace('{chunks}',c).replace('{db}',d).replace('{history}',h);
     document.getElementById('model-badge').textContent='🧠 '+(s.model||'local')
   }catch(e){document.getElementById('stats-bar').textContent='📚 Trading Library RAG'}
 }

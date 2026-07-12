@@ -253,7 +253,8 @@ Library:
             api_model, api_url, api_key, max_tokens=800, temp=0.2
         )
         log.info(f"  Reply: {len(reply)} chars")
-        return reply + f"\n\n---\n*Analyzed via {used_model}*"
+        via_label = "分析模型：" if lang == "zh-CN" else "Analyzed via"
+        return reply + f"\n\n---\n*{via_label} {used_model}*"
     except Exception as e:
         log.error(f"  Cloud API error: {e}")
         return f"**Error:** {e}"
