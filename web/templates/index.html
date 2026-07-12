@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trading Library RAG</title><style>
+<title>Oldschool Investor</title><style>
 :root{--bg:#0f0f11;--surface:#1a1a1e;--surface2:#24242a;--accent:#e94560;--green:#2ecc71;--yellow:#f39c12;--red:#e74c3c;--text:#e8e8e8;--text2:#888;--radius:8px}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--text);font-family:-apple-system,sans-serif;font-size:14px;line-height:1.6;min-height:100vh}
@@ -82,7 +82,7 @@ pre{background:var(--surface2);border-radius:6px;padding:12px 16px;font-size:12p
 .step-num{font-size:18px;font-weight:700;color:var(--accent);line-height:36px;min-width:24px;text-align:center}
 </style></head><body>
 <header>
-<div><h1><span>📚</span> <span data-i18n="app-title">Trading Library RAG</span></h1><span class="sub" data-i18n="subtitle">110+ ebooks · Offline LLM · Cloud API</span></div>
+<div><h1><span>📚</span> <span data-i18n="app-title">Oldschool Investor</span></h1><span class="sub" data-i18n="subtitle">110+ ebooks · Offline LLM · Cloud API</span></div>
 <div style="display:flex;gap:8px;align-items:center">
 <span id="model-badge" class="tag tag-gray">⚙️...</span>
 <button class="btn btn-secondary btn-sm" onclick="switchTab('settings')">⚙️</button>
@@ -559,7 +559,7 @@ async function saveConfig(){
 // ── i18n ──
 const i18n = {
   en: {
-    'app-title': 'Trading Library RAG',
+    'app-title': 'Oldschool Investor',
     subtitle: '110+ ebooks · Offline LLM · Cloud API',
     'tab-analyze': '🔍 Analyze',
     'tab-search': '📖 Search',
@@ -620,7 +620,7 @@ const i18n = {
     'loading-analysis': 'Running analysis...',
   },
   'zh-CN': {
-    'app-title': '交易图书馆 RAG',
+    'app-title': '旧学派投资者',
     subtitle: '110+ 本电子书 · 离线 LLM · 云端 API',
     'tab-analyze': '🔍 分析',
     'tab-search': '📖 搜索',
@@ -744,7 +744,7 @@ async function loadConfigAndStats(){
     const tpl = i18n[curLang()]['stats'];
     document.getElementById('stats-bar').innerHTML = tpl.replace('{chunks}',c).replace('{db}',d).replace('{history}',h);
     document.getElementById('model-badge').textContent='🧠 '+(s.model||'local')
-  }catch(e){document.getElementById('stats-bar').textContent='📚 Trading Library RAG'}
+  }catch(e){document.getElementById('stats-bar').textContent='📚 Oldschool Investor'}
 }
 loadConfigAndStats();
 </script>

@@ -1,4 +1,4 @@
-# 📚 Trading Library RAG
+# 📚 Oldschool Investor
 
 A local, fully offline RAG system over 110+ trading and investment ebooks, with a two-layer architecture for automated investment analysis.
 
