@@ -15,11 +15,15 @@ python3 query_rag.py "trailing stop loss protecting profits" --top-k 3
 ## Layer 2 — Orchestrated Analysis (AI-powered)
 
 ```bash
-# Full pipeline: market data + RAG + LLM → verdict
+# Full pipeline: market data + RAG + LLM → verdict (local model)
 python3 analyze.py TICKER1 TICKER2 ...
+
+# Or via web UI with cloud API (DeepSeek/OpenAI/compatible)
+# Start server → http://localhost:7376
+python3 web/app.py
 ```
 
-The orchestrator (`analyze.py`) does:
+The orchestrator (`analyze.py` or `web/app.py`) does:
 
 ```
 TICKER
@@ -69,8 +73,18 @@ Edit `config.yaml` to change:
 
 - `model.path` — GGUF model file (default: Qwen2.5-1.5B)
 - `model.gpu_layers` — -1 (GPU), 0 (CPU)
+- `model.api_url` — cloud API base URL (e.g. `https://api.deepseek.com/v1`)
+- `model.api_key` — cloud API key
+- `model.api_model` — cloud model name
 - `output.lang` — "en" or "zh-CN"
-- All overridable via CLI flags
+- All overridable via CLI flags or web UI settings panel
+
+### Cloud API vs Local
+
+| Mode | Setup | Speed | Privacy | Cost |
+|------|-------|-------|---------|------|
+| Local (Qwen2.5) | Download GGUF | ~55s/ticker | ✅ Full | Free |
+| Cloud (DeepSeek) | API key only | ~10s/ticker | Shared | ~$0.01/call |
 
 ## Model Benchmarks
 
