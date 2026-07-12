@@ -24,6 +24,7 @@ from datetime import datetime, timezone
 
 PROJECT_DIR = Path.home() / "Documents/trading-library-rag"
 RAG_SCRIPT = PROJECT_DIR / "query_rag.py"
+USER_CONFIG = Path("~/.config/oldschool-investor/config.yaml").expanduser()
 DEFAULT_CONFIG = PROJECT_DIR / "config.yaml"
 DEFAULT_CONFIG_TEMPLATE = PROJECT_DIR / "config.default.yaml"
 
@@ -31,9 +32,9 @@ DEFAULT_CONFIG_TEMPLATE = PROJECT_DIR / "config.default.yaml"
 # ── Config loading ───────────────────────────────────────────────────────
 
 def load_config() -> dict:
-    """Load config from config.yaml, falling back to config.default.yaml."""
+    """Load config from user home, project, or default template."""
     import yaml
-    for path in [DEFAULT_CONFIG, DEFAULT_CONFIG_TEMPLATE]:
+    for path in [USER_CONFIG, DEFAULT_CONFIG, DEFAULT_CONFIG_TEMPLATE]:
         if path.exists():
             with open(path) as f:
                 return yaml.safe_load(f) or {}

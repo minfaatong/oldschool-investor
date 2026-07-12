@@ -13,3 +13,6 @@ web/data/reports/
 __pycache__/
 **/__pycache__/
 *.pyc
+
+# User config (contains API keys, secrets)
+config.yaml

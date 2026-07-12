@@ -12,7 +12,12 @@ ANALYZE = PROJECT / "analyze.py"
 QUERY = PROJECT / "query_rag.py"
 DATA = PROJECT / "web" / "data"
 HISTORY = DATA / "history.json"
-CONFIG_FILE = PROJECT / "config.yaml"
+
+# Config: user home first, fallback to project
+USER_CONFIG = Path("~/.config/oldschool-investor/config.yaml").expanduser()
+PROJECT_CONFIG = PROJECT / "config.yaml"
+CONFIG_FILE = USER_CONFIG if USER_CONFIG.exists() else PROJECT_CONFIG
+DEFAULT_CONFIG = PROJECT / "config.default.yaml"
 DATA.mkdir(parents=True, exist_ok=True)
 
 # ── Logging ──
@@ -37,13 +42,17 @@ def index():
 def load_cfg():
     if CONFIG_FILE.exists():
         return yaml.safe_load(CONFIG_FILE.read_text()) or {}
-    d = CONFIG_FILE.with_name("config.default.yaml")
-    return yaml.safe_load(d.read_text()) if d.exists() else {}
+    if DEFAULT_CONFIG.exists():
+        return yaml.safe_load(DEFAULT_CONFIG.read_text()) or {}
+    return {}
 
 def save_cfg(c):
-    with open(CONFIG_FILE, "w") as f:
+    # Always save to user config dir
+    path = Path("~/.config/oldschool-investor/config.yaml").expanduser()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w") as f:
         yaml.dump(c, f, default_flow_style=False)
-    log.info(f"Config saved: {json.dumps(c, default=str)[:200]}")
+    log.info(f"Config saved to {path}: {json.dumps(c, default=str)[:200]}")
 
 @app.route("/api/config", methods=["GET", "POST"])
 def config():

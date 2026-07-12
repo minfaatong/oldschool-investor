@@ -111,7 +111,9 @@ fi
 
 # ── 5. Create default config ──
 echo -e "${YELLOW}[5/5]${NC} Creating default config..."
-CONFIG="$INSTALL_DIR/config.yaml"
+CONFIG_DIR="$HOME/.config/oldschool-investor"
+run mkdir -p "$CONFIG_DIR"
+CONFIG="$CONFIG_DIR/config.yaml"
 if $DRYRUN; then
     echo "  [DRY RUN] Would create $CONFIG if not exists"
 else
