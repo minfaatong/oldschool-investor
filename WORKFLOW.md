@@ -1,42 +1,83 @@
 # Investment Analysis Workflow
 
-How this project combines RAG + live market data for ticker analysis.
+How the two-layer RAG analysis system works.
 
-## Quick Start
+## Layer 1 — Tools (Static, No AI)
 
 ```bash
-# 1. Query the RAG for relevant book wisdom
-python3 query_rag.py "value investing margin of safety intrinsic value" --top-k 3
+# Build the index (one-time, or re-index new books)
+python3 ingest_ebooks.py
 
-# 2. Pull live market data
-curl -s -H "User-Agent: Mozilla/5.0" \
-  "https://query1.finance.yahoo.com/v8/finance/chart/TICKER?range=1mo&interval=1d"
+# Query the index directly
+python3 query_rag.py "trailing stop loss protecting profits" --top-k 3
+```
 
-# 3. Synthesize: merge book insights + market data into verdict
+## Layer 2 — Orchestrated Analysis (AI-powered)
+
+```bash
+# Full pipeline: market data + RAG + LLM → verdict
+python3 analyze.py TICKER1 TICKER2 ...
+```
+
+The orchestrator (`analyze.py`) does:
+
+```
+TICKER
+  │
+  ├─ 1. Fetch market data (Yahoo Finance)
+  │     → price, 52wk range, returns, MA20, volume
+  │
+  ├─ 2. Auto-detect ticker type
+  │     → etf | bank | commodity | tech_turnaround | pre_ipo | stock
+  │
+  ├─ 3. Query RAG with type-specific prompts
+  │     → 2-4 queries × top-k results = up to 6 relevant passages
+  │
+  ├─ 4. Build structured prompt → local LLM (Qwen/Phi/Gemma)
+  │     → Structured verdict: BUY / SELL / HOLD / TRIM / ACCUMULATE
+  │
+  └─ 5. Output report
+        → Summary table + detailed analysis + portfolio view
 ```
 
 ## Ticker Query Templates
 
-| Ticker Type | What to Ask |
-|-------------|-------------|
-| Value stock | Margin of safety, intrinsic value, P/E, book value |
-| Growth stock | CAN SLIM, momentum, breakout, earnings acceleration |
-| Turnaround | Deep value, distressed, recovery, competitive position |
-| Dividend | Dividend strategy, income portfolio, defensive investing |
-| Sector ETF | Sector allocation, passive investing, diversification |
-| Pre-IPO/Private | IPO risks, liquidity, venture allocation |
+| Ticker Type | What the RAG Searches For |
+|-------------|---------------------------|
+| stock | Margin of safety, intrinsic value, fundamentals, risk management |
+| etf | Dividend income, quality screening, passive investing |
+| bank | Net interest margin, financial sector, bank profitability |
+| commodity | Gold, precious metals, inflation hedge, physical commodity ETFs |
+| tech_turnaround | Distressed recovery, CAN SLIM, momentum, trailing stops |
+| pre_ipo | IPO risks, liquidity, venture allocation, speculative investing |
+| international | ADR analysis, currency risk, global diversification |
 
-## Workflow Diagram
+## Confidence Calibration
+
+| Confidence | Meaning | When to Use |
+|-----------|---------|-------------|
+| 80-90% | High conviction | ETFs, broad indices, diversified with strong data |
+| 60-75% | Moderate | Individual stocks with clear trend, understandable thesis |
+| 40-55% | Low | Turnarounds, speculative, illiquid, narrative-driven |
+| <40% | Speculative | Pre-IPO, crypto, binary event plays |
+
+Type-based adjustments: ETFs get +10%, pre-IPO gets -15%.
+
+## Config
+
+Edit `config.yaml` to change:
+
+- `model.path` — GGUF model file (default: Qwen2.5-1.5B)
+- `model.gpu_layers` — -1 (GPU), 0 (CPU)
+- `output.lang` — "en" or "zh-CN"
+- All overridable via CLI flags
+
+## Model Benchmarks
 
 ```
-Ticker → Market Data (Yahoo) ─┐
-                              ├→ Synthesis → Verdict + Confidence
-         RAG (library) ───────┘
+Qwen2.5-1.5B   55s  | 1.9GB | 85%  🏆 Default (CPU, best value)
+Phi-4-mini     88s  | 4.0GB | 65%      (GPU)
+Gemma 4B      100s  | 7.3GB | 72%      (GPU)
 ```
 
-## Confidence Levels
-
-- **High (80-90%)**: ETFs, diversified, strong data alignment
-- **Moderate (60-75%)**: Individual stocks, clear trend, understandable thesis
-- **Low (40-55%)**: Turnarounds, speculative, illiquid
-- **Speculative (<40%)**: Pre-IPO, crypto, binaries
+Run `python3 benchmark_models.py` to regenerate.

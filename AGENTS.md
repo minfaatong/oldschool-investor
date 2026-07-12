@@ -2,61 +2,102 @@
 
 ## What is this?
 
-A local vector search database over 110+ trading and investment ebooks. Built with ChromaDB + sentence-transformers. Runs fully offline.
+A local vector search database over 110+ trading and investment ebooks, with a two-layer analysis pipeline for generating investment verdicts.
 
-## Access
+## Project Location
 
-- **DB location:** `/home/ngcheewei/Documents/trading-library-rag/ebooks_rag_db/`
-- **Ingestion script:** `ingest_ebooks.py`
-- **Collection name:** `ebooks`
-- **Embedding model:** `all-MiniLM-L6-v2` (384-dim, cosine similarity)
+- **Root:** `/home/ngcheewei/Documents/trading-library-rag/`
+- **Vector DB:** `./ebooks_rag_db/` (ChromaDB)
+- **Config:** `./config.yaml`
+- **Default model:** `~/Documents/llama-cpp-models/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf`
 
-## How to query from OpenClaw
+## Layer 1 — Tooling (Static)
 
 ```python
+# Direct RAG query from code
 import chromadb
 from sentence_transformers import SentenceTransformer
 
-db = chromadb.PersistentClient(path="/home/ngcheewei/Documents/trading-library-rag/ebooks_rag_db")
+db = chromadb.PersistentClient("/home/ngcheewei/Documents/trading-library-rag/ebooks_rag_db")
 col = db.get_collection("ebooks")
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
 results = col.query(
-    query_embeddings=model.encode(["your question here"]).tolist(),
+    query_embeddings=model.encode(["your question"]).tolist(),
     n_results=5
 )
 ```
 
-## Coverage highlights
+```bash
+# CLI
+python3 /home/ngcheewei/Documents/trading-library-rag/query_rag.py "your question" --top-k 3
+```
+
+## Layer 2 — Analysis Pipeline (AI-powered)
+
+```bash
+# One command: market data → RAG → local LLM → verdict
+python3 /home/ngcheewei/Documents/trading-library-rag/analyze.py TICKERS...
+
+# Examples
+python3 analyze.py SCHD BAC SPYD
+python3 analyze.py INTC,IAU --lang zh-CN
+python3 analyze.py AAPL --model ~/models/gguf --cpu
+```
+
+### Auto-detected ticker types
+
+| Ticker | Detects As | Example Matches |
+|--------|-----------|-----------------|
+| ETF | `etf` | SCHD, SPYD, VOO, VTI |
+| Bank | `bank` | BAC, JPM, WFC, HSBC, GS |
+| Gold/precious | `commodity` | IAU, GLD, SLV |
+| Tech turnaround | `tech_turnaround` | INTC, AMD, NVDA, QCOM |
+| SpaceX | `pre_ipo` | SPCX |
+| International | `international` | BABA, TCEHY |
+| Other stocks | `stock` | AAPL, MSFT, AMZN |
+
+## Coverage
 
 | Category | Count | Examples |
 |----------|-------|---------|
-| Value investing | 10+ | Intelligent Investor, Security Analysis, Buffett books |
-| Technical analysis | 20+ | Murphy, Pring, Bulkowski, Nison candlestick series |
-| Trading psychology | 10+ | Mark Douglas, Trading in the Zone, Disciplined Trader |
-| Trading systems | 15+ | Turtle Trading, Trend Following, Come Into My Trading Room |
-| Market Wizards | 4 | Market Wizards, New Market Wizards, Stock Market Wizards |
-| Forex | 20+ | Naked Forex, Currency Trading, COT reports |
-| Options | 3 | Option Volatility & Pricing, Spread Strategies |
-| Behavioral finance | 5 | Fooled by Randomness, Irrational Exuberance, Madness of Crowds |
-| Finance stories | 10+ | Liar's Poker, The Big Short, Flash Boys, When Genius Failed |
-| General investing | 15+ | Random Walk, Common Sense Investing, A Random Walk |
+| Value investing | 10+ | Intelligent Investor, Warren Buffett Way |
+| Technical analysis | 20+ | Murphy, Bulkowski, Nison candlestick series |
+| Trading psychology | 10+ | Mark Douglas, Trading in the Zone |
+| Trading systems | 15+ | Turtle Trading, Trend Following, Elder |
+| Market Wizards | 4 | Market Wizards, New Market Wizards |
+| Forex | 20+ | Naked Forex, Currency Trading |
+| Behavioral finance | 5 | Fooled by Randomness, Irrational Exuberance |
+| Finance stories | 10+ | Liar's Poker, The Big Short, Flash Boys |
 
-## Known gaps
+## Default LLM Model
 
-17 files have no extractable text (scanned/image-only PDFs or DRM'd MOBIs). See README.md for the full list. These could be OCR'd later with tesseract if needed.
+**Qwen2.5-1.5B (Q4_K_M)** — runs on CPU, 1.9GB RAM, ~55s/ticker, 85% avg confidence.
 
-## Investment Analysis Skill
+Alternatives in `~/Documents/llama-cpp-models/`:
+- `Phi-4-mini-instruct-Q4_K_M.gguf` — GPU, 4GB, 88s, 65%
+- `gemma-4-E4B-it-Q4_K_M.gguf` — GPU, 7.3GB, 100s, 72%
 
-A Skill Workshop proposal (`trading-library-analysis`) captures the workflow for using this RAG:
-1. Pull live market data for tickers
-2. Query the RAG for relevant book wisdom
-3. Synthesize into buy/hold/sell verdicts with confidence levels
+Swap via `config.yaml` or `--model` / `--cpu` / `--gpu-layers` CLI flags.
 
-See `WORKFLOW.md` for the quick reference, or apply the skill via the workshop.
+## Known Gaps
+
+17 files with no extractable text (scanned PDFs / DRM'd MOBIs):
+- Common Stocks and Uncommon Profits (2003), Option Volatility & Pricing (1994),
+  Technical Analysis of the Financial Markets (1999), The Candlestick Course (2003),
+  Technical Analysis Explained 4th ed (2002), The Five Rules for Successful Stock Investing (2004),
+  Mastering the Trade 1st ed (2006), Millionaire Traders (2007),
+  Japanese Candlestick Charting Techniques 2nd ed (2001), The Handbook of Technical Analysis (2016),
+  The Blind Side (2007), Moneyball (2004), A Random Walk 10th ed (2012),
+  How to Make Money in Stocks 4th ed (2009), Technical Analysis of Stock Trends Explained (2013),
+  University of Berkshire Hathaway (2017), The Intelligent Investor (2003)
 
 ## Maintenance
 
-- Run `python3 ingest_ebooks.py` to index new/changed books
-- Deduplicates by SHA-256 hash of first 64KB + file size
-- Preserves previously processed files via `processed_hashes.json`
+```bash
+# Re-index (new/changed books only — deduplicated by hash)
+python3 ingest_ebooks.py
+
+# Re-run benchmark after model changes
+python3 benchmark_models.py
+```
