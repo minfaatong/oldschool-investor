@@ -1,3 +1,6 @@
 # RAG data (large binary files, not source)
 ebooks_rag_db/
 ebooks_extracted/
+
+# Generated reports (data, not source)
+reports/
