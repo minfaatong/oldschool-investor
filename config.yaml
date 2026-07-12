@@ -3,4 +3,4 @@ model:
   api_model: deepseek-v4-flash
   api_url: https://api.deepseek.com/v1
 output:
-  lang: en
+  lang: zh-CN
