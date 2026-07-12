@@ -8,446 +8,544 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #0f0f11;
-  --surface: #1a1a1e;
-  --surface2: #24242a;
-  --accent: #e94560;
-  --green: #2ecc71;
-  --yellow: #f39c12;
-  --red: #e74c3c;
-  --text: #e8e8e8;
-  --text2: #888;
-  --radius: 8px;
+  --bg: #0f0f11; --surface: #1a1a1e; --surface2: #24242a;
+  --accent: #e94560; --green: #2ecc71; --yellow: #f39c12; --red: #e74c3c;
+  --text: #e8e8e8; --text2: #888; --radius: 8px;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
-  background: var(--bg);
-  color: var(--text);
+  background: var(--bg); color: var(--text);
   font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 14px;
-  line-height: 1.6;
-  min-height: 100vh;
+  font-size: 14px; line-height: 1.6; min-height: 100vh;
 }
 header {
-  border-bottom: 1px solid var(--surface2);
-  padding: 12px 24px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  border-bottom: 1px solid var(--surface2); padding: 12px 24px;
+  display: flex; align-items: center; gap: 12px; justify-content: space-between;
 }
 header h1 { font-size: 18px; color: #fff; }
 header h1 span { color: var(--accent); }
 header .subtitle { color: var(--text2); font-size: 12px; }
+header .header-right { display: flex; gap: 8px; align-items: center; }
+.bld { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
-
-/* Tabs */
-.tabs { display: flex; gap: 4px; margin-bottom: 24px; }
+.tabs { display: flex; gap: 4px; margin-bottom: 24px; flex-wrap: wrap; }
 .tab {
-  padding: 8px 20px;
-  background: var(--surface);
-  border: 1px solid var(--surface2);
-  border-radius: var(--radius) var(--radius) 0 0;
-  cursor: pointer;
-  color: var(--text2);
-  font-size: 13px;
-  transition: 0.15s;
+  padding: 8px 20px; background: var(--surface);
+  border: 1px solid var(--surface2); border-radius: var(--radius) var(--radius) 0 0;
+  cursor: pointer; color: var(--text2); font-size: 13px; transition: 0.15s;
 }
 .tab:hover { color: var(--text); background: var(--surface2); }
 .tab.active { background: var(--surface2); color: #fff; border-color: var(--accent); }
 .tab-content { display: none; }
 .tab-content.active { display: block; }
-
-/* Card */
 .card {
-  background: var(--surface);
-  border: 1px solid var(--surface2);
-  border-radius: var(--radius);
-  padding: 20px;
-  margin-bottom: 16px;
+  background: var(--surface); border: 1px solid var(--surface2);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
 }
 .card h2 { font-size: 15px; margin-bottom: 12px; color: #fff; }
-.card h2 span { color: var(--text2); font-weight: normal; }
-
-/* Inputs */
-input[type="text"], textarea, select {
-  background: var(--surface2);
-  border: 1px solid transparent;
-  border-radius: 6px;
-  padding: 10px 14px;
-  color: var(--text);
-  font-size: 14px;
-  font-family: inherit;
-  width: 100%;
-  transition: 0.15s;
+.card p { color: var(--text2); margin-bottom: 12px; }
+input, textarea, select {
+  background: var(--surface2); border: 1px solid transparent;
+  border-radius: 6px; padding: 10px 14px; color: var(--text);
+  font-size: 14px; font-family: inherit; width: 100%; transition: 0.15s;
 }
-input[type="text"]:focus, textarea:focus {
-  outline: none;
-  border-color: var(--accent);
-}
-textarea { resize: vertical; min-height: 60px; font-size: 13px; }
-
-/* Buttons */
+input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 .btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 18px;
-  border-radius: 6px;
-  border: none;
-  font-size: 13px;
-  font-family: inherit;
-  cursor: pointer;
-  transition: 0.15s;
-  font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 18px; border-radius: 6px; border: none;
+  font-size: 13px; font-family: inherit; cursor: pointer;
+  transition: 0.15s; font-weight: 500; white-space: nowrap;
 }
 .btn-primary { background: var(--accent); color: #fff; }
 .btn-primary:hover { background: #d1334e; }
 .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--surface2); }
 .btn-secondary:hover { background: #333; }
-
-/* Tags */
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.btn-icon { padding: 8px 10px; font-size: 16px; line-height: 1; }
 .tag {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
+  display: inline-block; padding: 2px 10px; border-radius: 4px;
+  font-size: 11px; font-weight: 600;
 }
 .tag-green { background: var(--green); color: #fff; }
 .tag-yellow { background: var(--yellow); color: #222; }
 .tag-red { background: var(--red); color: #fff; }
 .tag-gray { background: var(--surface2); color: var(--text2); }
-
-/* Status badge */
-.badge {
-  display: inline-block;
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  margin-right: 6px;
-}
+.badge { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 .badge-green { background: var(--green); }
 .badge-yellow { background: var(--yellow); }
 .badge-red { background: var(--red); }
 
-/* Pre */
-pre {
-  background: var(--surface2);
-  border-radius: 6px;
-  padding: 12px 16px;
-  font-size: 12px;
-  line-height: 1.5;
-  overflow-x: auto;
-  white-space: pre-wrap;
-  max-height: 500px;
-  overflow-y: auto;
+.analysis-block {
+  margin: 12px 0; padding: 14px;
+  background: var(--surface2); border-radius: var(--radius);
+  border-left: 4px solid var(--accent);
 }
+.analysis-block pre {
+  background: transparent; padding: 8px 0; font-size: 12px;
+  line-height: 1.5; white-space: pre-wrap; max-height: 600px; overflow-y: auto;
+}
+hint { color: var(--text2); font-size: 12px; margin-left: 4px; }
 
-/* Grid */
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
-
-/* History item */
+pre {
+  background: var(--surface2); border-radius: 6px; padding: 12px 16px;
+  font-size: 12px; line-height: 1.5; overflow-x: auto;
+  white-space: pre-wrap; max-height: 600px; overflow-y: auto;
+}
 .history-item {
-  padding: 12px 16px;
-  border: 1px solid var(--surface2);
-  border-radius: 6px;
-  margin-bottom: 8px;
-  cursor: pointer;
-  transition: 0.15s;
+  padding: 12px 16px; border: 1px solid var(--surface2);
+  border-radius: 6px; margin-bottom: 8px; cursor: pointer; transition: 0.15s;
 }
 .history-item:hover { border-color: var(--accent); }
 .history-item .tickers { font-weight: 600; }
 .history-item .meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
-
-/* Loading */
 .spinner {
   display: inline-block; width: 16px; height: 16px;
-  border: 2px solid var(--surface2);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin 0.6s linear infinite;
+  border: 2px solid var(--surface2); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin 0.6s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 .loading { text-align: center; padding: 40px; color: var(--text2); }
 
-/* Analysis result */
-.result-section { margin: 12px 0; }
-.result-section h3 { font-size: 13px; color: var(--text2); margin-bottom: 6px; }
-.verdict-big { font-size: 28px; font-weight: 700; }
-.verdict-big.buy { color: var(--green); }
-.verdict-big.hold { color: var(--yellow); }
-.verdict-big.sell { color: var(--red); }
-.verdict-big.trim { color: var(--yellow); }
-.verdict-big.accumulate { color: var(--green); }
-
-/* Ticker input chips */
-.ticker-input-wrap {
-  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
-}
-.ticker-input-wrap input { flex: 1; min-width: 120px; }
-.ticker-chip {
-  display: inline-flex; align-items: center; gap: 4px;
-  background: var(--surface2); padding: 4px 10px; border-radius: 4px;
-  font-size: 12px; font-weight: 600;
-}
-.ticker-chip .remove {
-  cursor: pointer; color: var(--text2); font-size: 14px;
-}
-.ticker-chip .remove:hover { color: var(--accent); }
-
-/* Search results */
+/* Search */
 .search-result {
-  border-left: 3px solid var(--accent);
-  padding: 8px 14px; margin: 8px 0;
+  border-left: 3px solid var(--accent); padding: 8px 14px; margin: 8px 0;
   background: var(--surface2); border-radius: 0 6px 6px 0;
+  font-size: 12px; line-height: 1.6;
 }
-.search-result .source { font-size: 11px; color: var(--text2); }
+
+/* Settings form */
+.cfg-row { margin: 10px 0; }
+.cfg-row label { display: block; color: var(--text2); font-size: 12px; margin-bottom: 4px; }
+.cfg-row .inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.cfg-row .inline input, .cfg-row .inline select { max-width: 400px; }
+.cfg-row .hint { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.cfg-group { margin-bottom: 20px; }
+.cfg-group h3 { font-size: 13px; color: #fff; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--surface2); }
+
+/* Key icon for API keys */
+.api-key-input { font-family: monospace; letter-spacing: 0.5px; }
+
+/* Action bar */
+.action-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--surface2); border: 1px solid var(--accent);
+  padding: 12px 20px; border-radius: var(--radius);
+  font-size: 13px; z-index: 1000;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Link/input combo */
+.input-group { display: flex; gap: 8px; align-items: center; }
+.input-group input { flex: 1; }
+
+/* Cloud config toggles */
+.cloud-fields { display: none; padding: 12px; background: var(--surface); border-radius: var(--radius); margin-top: 8px; border: 1px solid var(--surface2); }
+.cloud-fields.show { display: block; }
 </style>
-</head>
-<body>
-  <header>
+</head><body>
+<header>
+  <div>
     <h1><span>📚</span> Trading Library RAG</h1>
     <span class="subtitle">110+ ebooks · Local LLM · Offline</span>
-  </header>
+  </div>
+  <div class="header-right">
+    <span id="model-badge" class="tag tag-gray">⚙️ loading...</span>
+    <button class="btn btn-secondary btn-sm" onclick="switchTab('settings')">⚙️</button>
+  </div>
+</header>
 
-  <div class="container">
-    <!-- Tabs -->
-    <div class="tabs">
-      <div class="tab active" onclick="switchTab('analyze')">🔍 Analyze</div>
-      <div class="tab" onclick="switchTab('search')">📖 Search Library</div>
-      <div class="tab" onclick="switchTab('history')">📋 History</div>
-    </div>
-
-    <!-- Analyze Tab -->
-    <div id="tab-analyze" class="tab-content active">
-      <div class="card">
-        <h2>Analyze Tickers</h2>
-        <p style="color:var(--text2);margin-bottom:12px;">
-          Enter ticker symbols to analyze via RAG + local LLM.
-        </p>
-        <div class="ticker-input-wrap">
-          <input type="text" id="ticker-input" placeholder="e.g. SCHD BAC INTC" onkeydown="onTickerKey(event)">
-          <button class="btn btn-primary" onclick="addTickers()">Add</button>
-        </div>
-        <div style="margin: 10px 0; display: flex; gap: 6px; flex-wrap: wrap;" id="ticker-chips"></div>
-        <div style="margin-top: 12px; display: flex; gap: 8px; align-items: center;">
-          <select id="lang-select" style="width:auto;background:var(--surface2);padding:8px;border-radius:6px;border:1px solid var(--surface2);color:var(--text);font-size:13px;">
-            <option value="en">English</option>
-            <option value="zh-CN">中文</option>
-          </select>
-          <button class="btn btn-primary" onclick="runAnalysis()" id="analyze-btn">▶ Run Analysis</button>
-        </div>
-      </div>
-      <div id="analysis-result"></div>
-    </div>
-
-    <!-- Search Tab -->
-    <div id="tab-search" class="tab-content">
-      <div class="card">
-        <h2>Search the Library</h2>
-        <p style="color:var(--text2);margin-bottom:12px;">
-          Semantic search over 115K chunks from 110+ trading books.
-        </p>
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="search-input" placeholder="e.g. trailing stop loss, margin of safety, trading psychology" onkeydown="if(event.key==='Enter')doSearch()">
-          <button class="btn btn-primary" onclick="doSearch()">Search</button>
-        </div>
-      </div>
-      <div id="search-result"></div>
-    </div>
-
-    <!-- History Tab -->
-    <div id="tab-history" class="tab-content">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h2>Analysis History</h2>
-          <button class="btn btn-secondary" onclick="loadHistory()">↻ Refresh</button>
-        </div>
-      </div>
-      <div id="history-list"></div>
-      <div id="history-detail"></div>
-    </div>
-
-    <!-- Stats footer -->
-    <div style="text-align:center;padding:20px;color:var(--text2);font-size:12px;" id="stats-bar">
-      Loading stats...
-    </div>
+<div class="container">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('analyze')">🔍 Analyze</div>
+    <div class="tab" onclick="switchTab('search')">📖 Search</div>
+    <div class="tab" onclick="switchTab('history')">📋 History</div>
+    <div class="tab" onclick="switchTab('settings')">⚙️ Settings</div>
   </div>
 
+  <!-- ═══ Analyze ═══ -->
+  <div id="tab-analyze" class="tab-content active">
+    <div class="card">
+      <h2>🔍 Run Analysis</h2>
+      <p>Type ticker symbols below, then click <b>▶ Run</b>. Each ticker takes ~60s (RAG queries + local LLM inference).</p>
+      <div class="input-group">
+        <input type="text" id="ticker-input" placeholder="e.g. SCHD, BAC, INTC, IAU" onkeydown="if(event.key==='Enter')addTickers()">
+        <button class="btn btn-secondary" onclick="addTickers()">➕ Add</button>
+        <button class="btn btn-secondary" onclick="clearTickers()">✕ Clear</button>
+      </div>
+      <div style="margin:10px 0;display:flex;gap:6px;flex-wrap:wrap;" id="ticker-chips"></div>
+      <div class="action-bar">
+        <select id="lang-select" style="width:auto;background:var(--surface2);padding:8px;border-radius:6px;border:1px solid var(--surface2);color:var(--text);font-size:13px;">
+          <option value="en">🇬🇧 English</option>
+          <option value="zh-CN">🇨🇳 中文</option>
+        </select>
+        <button class="btn btn-primary" onclick="runAnalysis()" id="analyze-btn">▶ Run Analysis</button>
+        <button class="btn btn-secondary" id="export-pdf-btn" style="display:none" onclick="exportPDF()">📄 PDF</button>
+      </div>
+    </div>
+    <div id="analysis-result"></div>
+  </div>
+
+  <!-- ═══ Search ═══ -->
+  <div id="tab-search" class="tab-content">
+    <div class="card">
+      <h2>📖 Search Library</h2>
+      <p>Semantic search over <b>115,249 chunks</b> from <b>110+ trading books</b> — value investing, technical analysis, trading psychology, forex, options, behavioral finance, market stories.</p>
+      <div class="input-group">
+        <input type="text" id="search-input" placeholder="e.g. trailing stop loss, margin of safety, trading psychology, candlestick patterns" onkeydown="if(event.key==='Enter')doSearch()">
+        <button class="btn btn-primary" onclick="doSearch()">🔍 Search Library</button>
+      </div>
+      <div style="margin-top:4px;font-size:11px;color:var(--text2);">
+        Try: <a href="#" onclick="return fillSearch('risk management position sizing')">risk management</a> ·
+        <a href="#" onclick="return fillSearch('mark douglas trading psychology')">trading psychology</a> ·
+        <a href="#" onclick="return fillSearch('value investing graham margin of safety')">margin of safety</a>
+      </div>
+    </div>
+    <div id="search-result"></div>
+  </div>
+
+  <!-- ═══ History ═══ -->
+  <div id="tab-history" class="tab-content">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2>📋 Analysis History</h2>
+        <button class="btn btn-secondary btn-sm" onclick="loadHistory()">↻ Refresh</button>
+      </div>
+    </div>
+    <div id="history-list"></div>
+    <div id="history-detail"></div>
+  </div>
+
+  <!-- ═══ Settings ═══ -->
+  <div id="tab-settings" class="tab-content">
+    <div class="card">
+      <h2>⚙️ AI Model Settings</h2>
+      <p>Choose how analysis runs. <b>Local</b> = free, offline, private. <b>Cloud</b> = uses an API endpoint.</p>
+
+      <div class="cfg-group">
+        <h3>🧠 AI Provider</h3>
+        <div class="cfg-row">
+          <label>Mode</label>
+          <div class="inline">
+            <select id="config-mode" onchange="onModeChange()" style="max-width:400px;">
+              <option value="local">🖥️ Local (Qwen2.5-1.5B) — free, CPU, offline</option>
+              <option value="local-gpu">🎮 Local GPU (Gemma 4B / Phi-4-mini) — better, needs GPU</option>
+              <option value="cloud">☁️ Cloud API — use any OpenAI-compatible API</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="cfg-group" id="local-fields">
+        <h3>🖥️ Local Model</h3>
+        <div class="cfg-row">
+          <label>GGUF Model Path</label>
+          <div class="inline">
+            <input type="text" id="config-model-path" placeholder="~/Documents/llama-cpp-models/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf" style="max-width:600px;">
+          </div>
+          <div class="hint">Path to a GGUF file. Supports Qwen, Phi, Gemma, Llama, etc.</div>
+        </div>
+        <div class="cfg-row">
+          <label>GPU Acceleration</label>
+          <div class="inline">
+            <select id="config-gpu-layers" style="max-width:300px;">
+              <option value="0">🚫 CPU only — compatible, uses ~2GB RAM</option>
+              <option value="-1">🚀 All layers on GPU — fastest, needs ~6-8GB VRAM</option>
+              <option value="20">⚖️ 20 layers GPU — balanced</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="cfg-group cloud-fields" id="cloud-fields">
+        <h3>☁️ Cloud API</h3>
+        <div class="cfg-row">
+          <label>API Endpoint URL</label>
+          <div class="inline">
+            <input type="url" id="config-api-url" placeholder="e.g. https://api.openai.com/v1" style="max-width:500px;">
+          </div>
+          <div class="hint">Any OpenAI-compatible API. For OpenAI use <code>https://api.openai.com/v1</code></div>
+        </div>
+        <div class="cfg-row">
+          <label>API Key</label>
+          <div class="inline">
+            <input type="password" id="config-api-key" class="api-key-input" placeholder="sk-..." style="max-width:500px;">
+          </div>
+          <div class="hint">🔒 Stored in config.yaml on your machine only. Never sent anywhere except the URL above.</div>
+        </div>
+        <div class="cfg-row">
+          <label>Model Name</label>
+          <div class="inline">
+            <input type="text" id="config-api-model" placeholder="gpt-4o-mini, claude-3-haiku, gemini-2.0-flash" style="max-width:400px;">
+          </div>
+          <div class="hint">The model ID the API expects.</div>
+        </div>
+      </div>
+
+      <div class="cfg-group">
+        <h3>🌐 Output</h3>
+        <div class="cfg-row">
+          <label>Language</label>
+          <div class="inline">
+            <select id="config-lang" style="max-width:200px;">
+              <option value="en">🇬🇧 English</option>
+              <option value="zh-CN">🇨🇳 中文</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-primary" onclick="saveConfig()">💾 Save Settings</button>
+        <span id="config-status" style="color:var(--green);font-size:13px;display:none;">✓ Saved</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📊 System Info</h2>
+      <table style="width:100%;">
+        <tr><td style="color:var(--text2);padding:4px 0;">RAG Chunks</td><td id="info-chunks">—</td></tr>
+        <tr><td style="color:var(--text2);padding:4px 0;">Database Size</td><td id="info-db">—</td></tr>
+        <tr><td style="color:var(--text2);padding:4px 0;">Past Analyses</td><td id="info-history">—</td></tr>
+        <tr><td style="color:var(--text2);padding:4px 0;">Server Status</td><td id="info-status">—</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<footer style="text-align:center;padding:20px;color:var(--text2);font-size:12px;" id="stats-bar">Loading...</footer>
+
 <script>
-// ── Tab switching ───────────────────────────────────────────────────
-function switchTab(name) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-  document.querySelector(`.tab[onclick*="${name}"]`).classList.add('active');
-  document.getElementById(`tab-${name}`).classList.add('active');
-  if (name === 'history') loadHistory();
-  if (name === 'search') document.getElementById('search-input').focus();
-}
-
-// ── Ticker input ────────────────────────────────────────────────────
+// ── Utils ──
 const tickers = [];
+let lastOutput = '';
+let lastTickers = [];
 
+function esc(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+function toast(m) { const e = document.createElement('div'); e.className='toast'; e.textContent=m; document.body.appendChild(e); setTimeout(()=>e.remove(),3000); }
+
+function switchTab(n) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  const tab = document.querySelector(`.tab[onclick*="'${n}'"]`);
+  if (tab) tab.classList.add('active');
+  document.getElementById(`tab-${n}`).classList.add('active');
+  if (n==='history') loadHistory();
+  if (n==='settings') loadConfig();
+}
+
+// ── Tickers ──
 function addTickers() {
-  const input = document.getElementById('ticker-input');
-  const vals = input.value.toUpperCase().replace(/,/g,' ').split(/\s+/).filter(Boolean);
-  for (const v of vals) {
-    if (!tickers.includes(v)) tickers.push(v);
-  }
-  input.value = '';
+  const v = document.getElementById('ticker-input').value.toUpperCase().replace(/,/g,' ').split(/\s+/).filter(Boolean);
+  for (const t of v) { if (!tickers.includes(t)) tickers.push(t); }
+  document.getElementById('ticker-input').value = '';
   renderChips();
+  document.getElementById('ticker-input').focus();
 }
-
-function onTickerKey(e) {
-  if (e.key === 'Enter') addTickers();
-}
-
-function removeTicker(t) {
-  const idx = tickers.indexOf(t);
-  if (idx > -1) tickers.splice(idx, 1);
-  renderChips();
-}
-
+function removeTicker(t) { tickers.splice(tickers.indexOf(t),1); renderChips(); }
+function clearTickers() { tickers.length=0; renderChips(); document.getElementById('ticker-input').focus(); }
 function renderChips() {
   const el = document.getElementById('ticker-chips');
-  el.innerHTML = tickers.map(t => `<span class="ticker-chip">${t}<span class="remove" onclick="removeTicker('${t}')">×</span></span>`).join('');
+  el.innerHTML = tickers.map(t=>`<span class="ticker-chip">${t}<span class="remove" onclick="removeTicker('${t}')">×</span></span>`).join('');
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.getElementById('ticker-input').focus();
+});
+
+// ── Search helper ──
+function fillSearch(q) {
+  document.getElementById('search-input').value = q;
+  switchTab('search');
+  doSearch();
+  return false;
 }
 
-// ── Analyze ─────────────────────────────────────────────────────────
+// ── Render analysis ──
+function renderOutput(raw) {
+  const blocks = raw.split(/(?=^Verdict:|^##|\*\*Verdict:)/m);
+  let html = '';
+  for (let b of blocks) {
+    if (!b.trim()) continue;
+    const verdict = (b.match(/Verdict:\s*(\S+)/)||[])[1]||'';
+    const conf = (b.match(/Confidence:\s*(\S+)/)||[])[1]||'';
+    const ticker = (b.match(/TICKER:\s*(\S+)/)||b.match(/## (\S{1,5})/)||[])[1]||'';
+    const reason = (b.match(/(?:Key Reason|Key reason):\s*([^\n]*)/)||[])[1]||'';
+    const vc = verdict==='BUY'||verdict==='ACCUMULATE'?'tag-green':verdict==='SELL'?'tag-red':verdict==='TRIM'||verdict==='HOLD'?'tag-yellow':'tag-gray';
+    const cc = conf.toLowerCase()==='high'?'tag-green':conf.toLowerCase()==='moderate'?'tag-yellow':'tag-gray';
+    // Deduplicate repeated lines
+    const lines = b.split('\n');
+    const deduped = lines.filter((l,i,a)=>{
+      if (!l.trim()) return true;
+      if (l.includes('Suggested stop/target') && i!==a.findIndex(x=>x.includes('Suggested stop/target'))) return false;
+      if (i>0 && a[i-1].trim()===l.trim()) return false;
+      return true;
+    }).join('\n');
+    html += `<div class="analysis-block">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        ${ticker?`<b style="font-size:16px">${ticker}</b>`:''}
+        ${verdict?`<span class="tag ${vc}" style="font-size:13px">${verdict}</span>`:''}
+        ${conf?`<span class="tag ${cc}">${conf}</span>`:''}
+      </div>
+      ${reason?`<p style="margin-top:4px;color:var(--text2);font-size:13px">${esc(reason)}</p>`:''}
+      <pre>${esc(deduped)}</pre>
+    </div>`;
+  }
+  return html || `<pre>${esc(raw)}</pre>`;
+}
+
+// ── Analyze ──
 async function runAnalysis() {
-  if (tickers.length === 0) { alert('Add at least one ticker.'); return; }
+  if (!tickers.length) { toast('Add at least one ticker'); return; }
   const btn = document.getElementById('analyze-btn');
-  const resultDiv = document.getElementById('analysis-result');
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> Analyzing...';
-  resultDiv.innerHTML = '<div class="loading"><span class="spinner"></span><br>Running RAG queries + LLM inference...<br><small style="color:var(--text2)">This takes ~60s per ticker</small></div>';
-
+  btn.disabled = true; btn.innerHTML='<span class="spinner"></span> Running... (~60s/ticker)';
+  document.getElementById('export-pdf-btn').style.display='none';
+  const rd = document.getElementById('analysis-result');
+  rd.innerHTML = '<div class="loading"><span class="spinner"></span><br>Querying RAG + running LLM...</div>';
   try {
-    const resp = await fetch('/api/analyze', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ tickers, lang: document.getElementById('lang-select').value })
-    });
-    const data = await resp.json();
-    if (data.error) {
-      resultDiv.innerHTML = `<div class="card"><div class="badge badge-red"></div> Error: ${data.error}</div>`;
-      return;
-    }
-    resultDiv.innerHTML = '<div class="card">';
-    if (data.status === 'error') {
-      resultDiv.innerHTML += `<p><span class="badge badge-red"></span> Analysis had errors</p>`;
-    }
-    resultDiv.innerHTML += `<pre>${escapeHtml(data.output)}</pre>`;
-    resultDiv.innerHTML += '</div>';
-  } catch (e) {
-    resultDiv.innerHTML = `<div class="card"><span class="badge badge-red"></span> Network error: ${e.message}</div>`;
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = '▶ Run Analysis';
-  }
+    const r = await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tickers,lang:document.getElementById('lang-select').value})});
+    const d = await r.json();
+    if (d.error) { rd.innerHTML=`<div class="card">Error: ${esc(d.error)}</div>`; return; }
+    lastOutput = d.output; lastTickers = [...tickers];
+    rd.innerHTML = `<div class="card"><h2>Results</h2>${renderOutput(d.output)}</div>`;
+    document.getElementById('export-pdf-btn').style.display='inline-flex';
+  } catch(e) { rd.innerHTML=`<div class="card">Network error: ${esc(e.message)}</div>`; }
+  finally { btn.disabled=false; btn.innerHTML='▶ Run Analysis'; }
 }
 
-// ── Search ──────────────────────────────────────────────────────────
+// ── PDF ──
+async function exportPDF() {
+  if (!lastOutput) return;
+  const btn=document.getElementById('export-pdf-btn'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span>';
+  try {
+    const r=await fetch('/api/pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:lastOutput,tickers:lastTickers})});
+    const d=await r.json();
+    if (d.error) { toast('PDF: '+d.error); return; }
+    const a=document.createElement('a'); a.href=`/api/reports/${d.name}`; a.download=d.name; a.click();
+    toast('✅ PDF saved');
+  } catch(e) { toast('PDF error: '+e.message); }
+  finally { btn.disabled=false; btn.innerHTML='📄 PDF'; }
+}
+
+// ── Search ──
 async function doSearch() {
-  const q = document.getElementById('search-input').value.trim();
+  const q=document.getElementById('search-input').value.trim();
   if (!q) return;
-  const resultDiv = document.getElementById('search-result');
-  resultDiv.innerHTML = '<div class="loading"><span class="spinner"></span> Searching...</div>';
+  const rd=document.getElementById('search-result'); rd.innerHTML='<div class="loading"><span class="spinner"></span> Searching 115K chunks...</div>';
   try {
-    const resp = await fetch('/api/search', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ query: q, top_k: 5 })
-    });
-    const data = await resp.json();
-    // Parse the raw output into chunks
-    const lines = (data.raw || '').split('\n');
-    let html = '<div class="card"><h2>Results</h2>';
-    let current = '';
-    for (const line of lines) {
-      if (line.startsWith('[1]') || line.startsWith('[2]') || line.startsWith('[3]') || line.startsWith('[4]') || line.startsWith('[5]')) {
-        if (current) html += `<div class="search-result">${current}</div>`;
-        current = '';
-      }
-      current += escapeHtml(line) + '\n';
+    const r=await fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q,top_k:5})});
+    const d=await r.json();
+    let html='<div class="card"><h2 style="margin-bottom:4px">Search: '+esc(q)+'</h2><p style="margin-bottom:8px">Top 5 results from the library</p>';
+    let cur='', i=0;
+    for (const line of (d.raw||'').split('\n')) {
+      if (/^\[\d+\]/.test(line)) { if(cur) html+=`<div class="search-result">${esc(cur)}</div>`; cur=line+'\n'; i++; }
+      else cur+=line+'\n';
     }
-    if (current) html += `<div class="search-result">${current}</div>`;
-    html += '</div>';
-    resultDiv.innerHTML = html;
-  } catch (e) {
-    resultDiv.innerHTML = `<div class="card"><span class="badge badge-red"></span> Error: ${e.message}</div>`;
-  }
+    if(cur) html+=`<div class="search-result">${esc(cur)}</div>`;
+    html+='</div>'; rd.innerHTML=html;
+  } catch(e) { rd.innerHTML=`<div class="card">Error: ${esc(e.message)}</div>`; }
 }
 
-// ── History ─────────────────────────────────────────────────────────
+// ── History ──
 async function loadHistory() {
-  const listDiv = document.getElementById('history-list');
-  const detailDiv = document.getElementById('history-detail');
-  detailDiv.innerHTML = '';
-  listDiv.innerHTML = '<div class="loading"><span class="spinner"></span> Loading...</div>';
+  const ld=document.getElementById('history-list'), dd=document.getElementById('history-detail');
+  dd.innerHTML=''; ld.innerHTML='<div class="loading"><span class="spinner"></span></div>';
   try {
-    const resp = await fetch('/api/history');
-    const history = await resp.json();
-    if (history.length === 0) {
-      listDiv.innerHTML = '<div class="card"><p style="color:var(--text2)">No analysis history yet.</p></div>';
-      return;
-    }
-    listDiv.innerHTML = history.map(h => `
-      <div class="history-item" onclick="viewHistory('${h.id}')">
-        <div class="tickers">${h.tickers.join(' · ')}</div>
-        <div class="meta">
-          <span class="badge ${h.status === 'done' ? 'badge-green' : h.status === 'error' ? 'badge-red' : 'badge-yellow'}"></span>
-          ${h.status} · ${new Date(h.timestamp).toLocaleString()}
-        </div>
-      </div>
-    `).join('');
-  } catch (e) {
-    listDiv.innerHTML = `<div class="card">Error: ${e.message}</div>`;
-  }
+    const r=await fetch('/api/history'); const h=await r.json();
+    if (!h.length) { ld.innerHTML='<div class="card">No analysis history yet.</div>'; return; }
+    ld.innerHTML=h.map(x=>`<div class="history-item" onclick="viewHistory('${x.id}')"><div class="tickers">${x.tickers.join(' · ')}</div><div class="meta"><span class="badge ${x.status==='ok'?'badge-green':'badge-red'}"></span>${x.status} · ${new Date(x.time).toLocaleString()}</div></div>`).join('');
+  } catch(e) { ld.innerHTML=`<div class="card">Error: ${esc(e.message)}</div>`; }
 }
-
 async function viewHistory(id) {
-  const detailDiv = document.getElementById('history-detail');
-  detailDiv.innerHTML = '<div class="loading"><span class="spinner"></span></div>';
+  const dd=document.getElementById('history-detail'); dd.innerHTML='<div class="loading"><span class="spinner"></span></div>';
   try {
-    const resp = await fetch(`/api/history/${id}`);
-    const h = await resp.json();
-    detailDiv.innerHTML = `
-      <div class="card">
-        <h2>${h.tickers.join(' · ')} <span>${new Date(h.timestamp).toLocaleString()}</span></h2>
-        <div style="margin-bottom:8px;">
-          <span class="tag ${h.status === 'done' ? 'tag-green' : h.status === 'error' ? 'tag-red' : 'tag-yellow'}">${h.status}</span>
-          <span class="tag tag-gray">${h.lang}</span>
-        </div>
-        <pre>${escapeHtml(h.output)}</pre>
-        ${h.stderr ? `<details><summary style="cursor:pointer;color:var(--text2);margin-top:8px;">Stderr</summary><pre style="margin-top:4px;">${escapeHtml(h.stderr)}</pre></details>` : ''}
-      </div>
-    `;
-  } catch (e) {
-    detailDiv.innerHTML = `<div class="card">Error: ${e.message}</div>`;
-  }
+    const r=await fetch(`/api/history/${id}`); const h=await r.json();
+    dd.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between"><h2>${h.tickers.join(' · ')}</h2><button class="btn btn-secondary btn-sm" onclick="exportHistPDF('${id}')">📄 PDF</button></div><div style="margin:8px 0"><span class="tag ${h.status==='ok'?'tag-green':'tag-red'}">${h.status}</span><span class="tag tag-gray">${h.lang}</span><span style="color:var(--text2);font-size:12px;margin-left:8px">${new Date(h.time).toLocaleString()}</span></div>${renderOutput(h.output)}</div>`;
+  } catch(e) { dd.innerHTML=`<div class="card">Error: ${esc(e.message)}</div>`; }
+}
+async function exportHistPDF(id) {
+  const r=await fetch(`/api/history/${id}`); const h=await r.json();
+  const pr=await fetch('/api/pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:h.output,tickers:h.tickers})});
+  const d=await pr.json();
+  if (d.error) { toast('PDF: '+d.error); return; }
+  const a=document.createElement('a'); a.href=`/api/reports/${d.name}`; a.download=d.name; a.click();
+  toast('✅ PDF saved');
 }
 
-// ── Stats ───────────────────────────────────────────────────────────
+// ── Settings ──
+async function loadConfig() {
+  try {
+    const r=await fetch('/api/config'); const c=await r.json();
+    const m=c.model||{};
+    document.getElementById('config-model-path').value=m.path||'';
+    document.getElementById('config-gpu-layers').value=m.gpu_layers===undefined?'0':String(m.gpu_layers);
+    document.getElementById('config-lang').value=c.output?.lang||'en';
+    document.getElementById('config-api-url').value=m.api_url||'https://api.openai.com/v1';
+    document.getElementById('config-api-key').value=m.api_key||'';
+    document.getElementById('config-api-model').value=m.api_model||'gpt-4o-mini';
+    const mode = m.gpu_layers===-1?(m.api_url?'cloud':'local-gpu'):(m.api_url?'cloud':'local');
+    document.getElementById('config-mode').value=mode;
+    onModeChange();
+  } catch(e){}
+  // Stats
+  try {
+    const s=await(await fetch('/api/stats')).json();
+    document.getElementById('info-chunks').textContent=(s.chunks||0).toLocaleString();
+    document.getElementById('info-db').textContent=(s.db_gb||0)+' GB';
+    document.getElementById('info-history').textContent=(s.history||0)+' analyses';
+    document.getElementById('info-status').innerHTML='<span class="badge badge-green"></span> Online';
+  } catch(e){}
+}
+function onModeChange() {
+  const mode=document.getElementById('config-mode').value;
+  const pf=document.getElementById('config-model-path'), gf=document.getElementById('config-gpu-layers');
+  if (mode==='local') {
+    pf.value='~/Documents/llama-cpp-models/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf'; gf.value='0';
+    document.getElementById('local-fields').style.display='block';
+    document.getElementById('cloud-fields').classList.remove('show');
+  } else if (mode==='local-gpu') {
+    pf.value='~/Documents/llama-cpp-models/Phi-4-mini-instruct-Q4_K_M.gguf'; gf.value='-1';
+    document.getElementById('local-fields').style.display='block';
+    document.getElementById('cloud-fields').classList.remove('show');
+  } else {
+    document.getElementById('local-fields').style.display='none';
+    document.getElementById('cloud-fields').classList.add('show');
+  }
+}
+async function saveConfig() {
+  const mode=document.getElementById('config-mode').value;
+  const cfg = {model:{}, output:{lang:document.getElementById('config-lang').value}};
+  if (mode==='cloud') {
+    cfg.model.api_url=document.getElementById('config-api-url').value;
+    cfg.model.api_key=document.getElementById('config-api-key').value;
+    cfg.model.api_model=document.getElementById('config-api-model').value;
+    cfg.model.gpu_layers=0;
+  } else {
+    cfg.model.path=document.getElementById('config-model-path').value;
+    cfg.model.gpu_layers=parseInt(document.getElementById('config-gpu-layers').value)||0;
+    cfg.model.context=2048; cfg.model.max_tokens=400; cfg.model.temperature=0.2;
+  }
+  try {
+    await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)});
+    const s=document.getElementById('config-status'); s.style.display='inline'; setTimeout(()=>s.style.display='none',2000);
+    toast('✅ Settings saved');
+  } catch(e) { toast('Error: '+e.message); }
+}
+
+// ── Stats ──
 async function loadStats() {
   try {
-    const resp = await fetch('/api/stats');
-    const s = await resp.json();
-    document.getElementById('stats-bar').innerHTML =
-      `📚 ${s.chunks.toLocaleString()} chunks · 💾 ${s.db_size_gb} GB · 📋 ${s.history_count} analyses`;
-  } catch (_) {
-    document.getElementById('stats-bar').innerHTML = '📚 Trading Library RAG';
-  }
+    const r=await fetch('/api/stats'); const s=await r.json();
+    const c=(s.chunks||0).toLocaleString(), d=s.db_gb!==undefined?s.db_gb+' GB':'—', h=s.history!==undefined?s.history:'0';
+    document.getElementById('stats-bar').innerHTML=`📚 ${c} chunks · 💾 ${d} · 📋 ${h} analyses`;
+    const cr=await fetch('/api/config'); const c2=await cr.json();
+    const mp=c2.model?.path||''; const name=mp.includes('Qwen')?'Qwen2.5-1.5B':mp.includes('Phi')?'Phi-4-mini':mp.includes('Gemma')?'Gemma 4B':c2.model?.api_model||'Custom';
+    document.getElementById('model-badge').textContent='🧠 '+name;
+  } catch(e) { document.getElementById('stats-bar').textContent='📚 Trading Library RAG'; }
 }
 loadStats();
-
-function escapeHtml(t) {
-  const d = document.createElement('div');
-  d.textContent = t;
-  return d.innerHTML;
-}
 </script>
-</body>
-</html>
+</body></html>
