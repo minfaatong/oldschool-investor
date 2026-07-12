@@ -32,7 +32,6 @@ input:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .badge{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 .badge-green{background:var(--green)}.badge-yellow{background:var(--yellow)}.badge-red{background:var(--red)}
 .analysis-block{margin:12px 0;padding:14px;background:var(--surface2);border-radius:var(--radius);border-left:4px solid var(--accent)}
-.analysis-block pre{background:transparent;padding:8px 0;font-size:12px;line-height:1.5;white-space:pre-wrap;max-height:600px;overflow-y:auto}
 pre{background:var(--surface2);border-radius:6px;padding:12px 16px;font-size:12px;line-height:1.5;overflow-x:auto;white-space:pre-wrap;max-height:600px;overflow-y:auto}
 .history-item{padding:12px 16px;border:1px solid var(--surface2);border-radius:6px;margin-bottom:8px;cursor:pointer;transition:.15s}
 .history-item:hover{border-color:var(--accent)}
@@ -60,6 +59,23 @@ pre{background:var(--surface2);border-radius:6px;padding:12px 16px;font-size:12p
 .error{color:var(--red)}
 .warn{color:var(--yellow)}
 .model-dropdown{max-height:200px;overflow-y:auto}
+
+/* ── Markdown rendered content ── */
+.md-render{font-size:13px;line-height:1.7;word-wrap:break-word;white-space:normal}
+.md-render ul,.md-render ol{margin:6px 0;padding-left:22px}
+.md-render li{margin:3px 0}
+.md-render hr{margin:12px 0;border:none;border-top:1px solid var(--surface2)}
+.md-render p{margin:8px 0}
+.md-render strong{color:#fff}
+.md-render em{color:var(--text2)}
+.md-render code{background:var(--surface);padding:2px 6px;border-radius:3px;font-size:12px}
+.md-render pre{background:var(--surface);padding:10px 14px;border-radius:6px;overflow-x:auto;white-space:pre-wrap;font-size:12px;margin:8px 0;border:1px solid var(--surface2)}
+.md-render h2{font-size:15px;color:#fff;margin:14px 0 6px;border-bottom:1px solid var(--surface2);padding-bottom:4px}
+.md-render h3{font-size:14px;color:#fff;margin:12px 0 4px}
+.md-render blockquote{border-left:3px solid var(--accent);padding:4px 14px;margin:8px 0;color:var(--text2);font-style:italic}
+.tkr{font-weight:600;color:var(--accent)}
+.badge-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--surface2)}
+.md-render a,.md-render a:visited{color:var(--accent)}
 </style></head><body>
 <header>
 <div><h1><span>📚</span> Trading Library RAG</h1><span class="sub">110+ ebooks · Offline LLM · Cloud API</span></div>
@@ -244,24 +260,115 @@ function renderChips(){document.getElementById('ticker-chips').innerHTML=tickers
 
 function fillSearch(q){document.getElementById('search-input').value=q;switchTab('search');doSearch();return false}
 
-function renderOutput(raw){
-  const blocks=raw.split(/(?=^Verdict:|^##|\*\*Verdict:)/m);let html='';
-  for(let b of blocks){if(!b.trim())continue;
-    const v=(b.match(/Verdict:\s*(\S+)/)||[])[1]||'';
-    const c=(b.match(/Confidence:\s*(\S+)/)||[])[1]||'';
-    const tk=(b.match(/TICKER:\s*(\S+)/)||b.match(/^## (\S+)/)||[])[1]||'';
-    const r=(b.match(/(?:Key Reason|Key reason):\s*([^\n]*)/)||[])[1]||'';
-    const vc=v==='BUY'||v==='ACCUMULATE'?'tag-green':v==='SELL'?'tag-red':'tag-yellow';
-    const cc=c.toLowerCase()==='high'?'tag-green':c.toLowerCase()==='moderate'?'tag-yellow':'tag-gray';
-    const lines=b.split('\n').filter((l,i,a)=>{
-      if(!l.trim())return true;
-      if(l.includes('stop/target')&&i!==a.findIndex(x=>x.includes('stop/target')))return false;
-      if(i>0&&a[i-1].trim()===l.trim())return false;
-      return true
-    }).join('\n');
-    html+=`<div class="analysis-block"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${tk?`<b style="font-size:16px">${tk}</b>`:''}${v?`<span class="tag ${vc}" style="font-size:13px">${v}</span>`:''}${c?`<span class="tag ${cc}">${c}</span>`:''}</div>${r?`<p style="margin-top:4px;color:var(--text2);font-size:13px">${esc(r)}</p>`:''}<pre>${esc(lines)}</pre></div>`
+/* ── Proper markdown → HTML renderer ── */
+// Ticker auto-highlight pattern: 1-5 uppercase chars, with lookahead to avoid matching sentence-start words
+const tickerPat = /(?<=^|[\s(\[,])([A-Z]{1,5})(?=[\s):.;!?,\]-]|$)/g;
+const knownTickers = new Set(['A','AAPL','AMD','AMZN','BAC','C','COST','DIS','F','GOOG','GOOGL','IAU','INTC','JPM','KO','META','MSFT','MU','NDAQ','NKE','NVDA','PEP','PG','QQQ','SCHD','SNDK','SOXX','SPY','T','TSLA','V','VOO','XLF','XLK']);
+
+function inlineMd(t){
+  return esc(t)
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/`(.+?)`/g,'<code>$1</code>')
+    .replace(/\[(.+?)]\((.+?)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(tickerPat,(m)=>knownTickers.has(m)?`<span class="tkr">${m}</span>`:m)
+}
+
+function mdToHtml(raw){
+  if(!raw)return '<div class="md-render"></div>';
+  // Extract verdict/confidence/key reason for badge bar
+  const v=(raw.match(/\*\*Verdict:\*\*\s*(\S+)/i)||raw.match(/(?:结论|Verdict):\s*(\S+)/)||[])[1]||'';
+  const c=(raw.match(/\*\*Confidence:\*\*\s*(\S+)/i)||raw.match(/(?:信心|Confidence):\s*(\S+)/)||[])[1]||'';
+  const keyR=(raw.match(/\*\*Key Reason:\*\*\s*([^\n]*)/i)||raw.match(/(?:关键理由|Key Reason):\s*([^\n]*)/i)||[])[1]||'';
+  const vc=v==='BUY'||v==='ACCUMULATE'||v==='买入'||v==='加仓'?'tag-green':v==='SELL'||v==='TRIM'||v==='卖出'||v==='减仓'?'tag-red':'tag-yellow';
+  const cc=c.toLowerCase().includes('high')||c==='高'?'tag-green':c.toLowerCase().includes('moderate')||c==='中'?'tag-yellow':'tag-gray';
+
+  // Render markdown blocks: scan line-by-line
+  const lines = raw.split('\n');
+  let html = '';
+  let inUl = false, inOl = false, inBlock = false, inPre = false;
+
+  // Helper: close any open block
+  function closeBlock(){
+    if(inUl){html+='</ul>\n';inUl=false}
+    if(inOl){html+='</ol>\n';inOl=false}
+    if(inBlock){html+='</blockquote>\n';inBlock=false}
   }
-  return html||`<pre>${esc(raw)}</pre>`
+
+  for(let i=0; i<lines.length; i++){
+    const ll = lines[i];
+    const tr = ll.trim();
+
+    // Fenced code block
+    if(ll.startsWith('```')){
+      closeBlock();
+      if(!inPre){
+        inPre = true;
+        html += '<pre><code>';
+      } else {
+        inPre = false;
+        html += '</code></pre>\n';
+      }
+      continue;
+    }
+    if(inPre){ html += esc(ll) + '\n'; continue; }
+
+    // Thematic break
+    if(/^\s*-{3,}\s*$/.test(ll)){ closeBlock(); html+='<hr>\n'; continue; }
+
+    // Header ## or ###
+    const hm = tr.match(/^### (.+)/);
+    if(hm){ closeBlock(); html+=`<h3>${inlineMd(hm[1])}</h3>\n`; continue; }
+    const hm2 = tr.match(/^## (.+)/);
+    if(hm2){ closeBlock(); html+=`<h2>${inlineMd(hm2[1])}</h2>\n`; continue; }
+    const hm1 = tr.match(/^# (.+)/);
+    if(hm1){ closeBlock(); html+=`<h1>${inlineMd(hm1[1])}</h1>\n`; continue; }
+
+    // Blockquote
+    const bqm = tr.match(/^>\s*(.*)/);
+    if(bqm){
+      if(!inBlock){ closeBlock(); html+='<blockquote>'; inBlock=true; }
+      html+= inlineMd(bqm[1])+'<br>\n';
+      continue;
+    }
+
+    // Unordered list
+    const uls = tr.match(/^[-*]\s+(.+)/);
+    if(uls){
+      if(!inUl){ closeBlock(); html+='<ul>\n'; inUl=true; }
+      html+=`<li>${inlineMd(uls[1])}</li>\n`;
+      continue;
+    }
+
+    // Ordered list
+    const ols = tr.match(/^\d+\.\s+(.+)/);
+    if(ols){
+      if(!inOl){ closeBlock(); html+='<ol>\n'; inOl=true; }
+      html+=`<li>${inlineMd(ols[1])}</li>\n`;
+      continue;
+    }
+
+    // Empty line = close blocks
+    if(!tr){
+      closeBlock();
+      continue;
+    }
+
+    // Regular paragraph line
+    closeBlock();
+    html+=`<p>${inlineMd(tr)}</p>\n`;
+  }
+  closeBlock();
+  if(inPre) html+='</code></pre>\n';
+
+  // Build badge bar
+  let badges = '';
+  if(v) badges += `<span class="tag ${vc}">${v}</span> `;
+  if(c) badges += `<span class="tag ${cc}">${c}</span> `;
+  if(keyR) badges += `<span style="color:var(--text2);font-size:12px">— ${esc(keyR)}</span>`;
+  const badgeBar = badges ? `<div class="badge-bar">${badges}</div>` : '';
+
+  return `<div class="analysis-block">${badgeBar}<div class="md-render">${html}</div></div>`;
 }
 
 async function runAnalysis(){
@@ -276,7 +383,7 @@ async function runAnalysis(){
     const d=await r.json();
     if(d.error){rd.innerHTML=`<div class="card">Error: ${esc(d.error)}</div>`;return}
     lastOutput=d.output;lastTickers=[...tickers];
-    rd.innerHTML=`<div class="card"><h2>Results</h2>${renderOutput(d.output)}</div>`;
+    rd.innerHTML=`<div class="card"><h2>Results</h2>${mdToHtml(d.output)}</div>`;
     document.getElementById('export-pdf-btn').style.display='inline-flex';
   }catch(e){rd.innerHTML=`<div class="card">Network: ${esc(e.message)}</div>`}
   finally{btn.disabled=false;btn.innerHTML='▶ Run Analysis'}
@@ -319,7 +426,7 @@ async function viewHistory(id){
   const dd=document.getElementById('history-detail');dd.innerHTML='<div class="loading"><span class="spinner"></span></div>';
   try{
     const r=await fetch(`/api/history/${id}`);const h=await r.json();
-    dd.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between"><h2>${h.tickers.join(' · ')}</h2><button class="btn btn-secondary btn-sm" onclick="exportHistPDF('${id}')">📄 PDF</button></div><div style="margin:8px 0"><span class="tag ${h.status==='ok'?'tag-green':'tag-red'}">${h.status}</span><span class="tag tag-gray">${h.lang}</span><span style="color:var(--text2);font-size:12px;margin-left:8px">${new Date(h.time).toLocaleString()}</span></div>${renderOutput(h.output)}</div>`
+    dd.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between"><h2>${h.tickers.join(' · ')}</h2><button class="btn btn-secondary btn-sm" onclick="exportHistPDF('${id}')">📄 PDF</button></div><div style="margin:8px 0"><span class="tag ${h.status==='ok'?'tag-green':'tag-red'}">${h.status}</span><span class="tag tag-gray">${h.lang}</span><span style="color:var(--text2);font-size:12px;margin-left:8px">${new Date(h.time).toLocaleString()}</span></div>${mdToHtml(h.output)}</div>`
   }catch(e){dd.innerHTML=`<div class="card">${esc(e.message)}</div>`}
 }
 async function exportHistPDF(id){
