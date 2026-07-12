@@ -78,7 +78,7 @@ pre{background:var(--surface2);border-radius:6px;padding:12px 16px;font-size:12p
 .md-render a,.md-render a:visited{color:var(--accent)}
 </style></head><body>
 <header>
-<div><h1><span>📚</span> Trading Library RAG</h1><span class="sub">110+ ebooks · Offline LLM · Cloud API</span></div>
+<div><h1><span>📚</span> Trading Library RAG</h1><span class="sub" data-i18n="subtitle">110+ ebooks · Offline LLM · Cloud API</span></div>
 <div style="display:flex;gap:8px;align-items:center">
 <span id="model-badge" class="tag tag-gray">⚙️...</span>
 <button class="btn btn-secondary btn-sm" onclick="switchTab('settings')">⚙️</button>
@@ -86,21 +86,21 @@ pre{background:var(--surface2);border-radius:6px;padding:12px 16px;font-size:12p
 </header>
 <div class="container">
 <div class="tabs">
-<div class="tab active" onclick="switchTab('analyze')">🔍 Analyze</div>
-<div class="tab" onclick="switchTab('search')">📖 Search</div>
-<div class="tab" onclick="switchTab('history')">📋 History</div>
-<div class="tab" onclick="switchTab('settings')">⚙️ Settings</div>
+<div class="tab active" data-i18n="tab-analyze" onclick="switchTab('analyze')">🔍 Analyze</div>
+<div class="tab" data-i18n="tab-search" onclick="switchTab('search')">📖 Search</div>
+<div class="tab" data-i18n="tab-history" onclick="switchTab('history')">📋 History</div>
+<div class="tab" data-i18n="tab-settings" onclick="switchTab('settings')">⚙️ Settings</div>
 </div>
 
 <!-- ═══ Analyze ═══ -->
 <div id="tab-analyze" class="tab-content active">
 <div class="card">
-<h2>🔍 Run Analysis</h2>
-<p>Type tickers then click <b>▶ Run</b>. Uses RAG + your configured AI model.</p>
+<h2 data-i18n="analyze-title">🔍 Run Analysis</h2>
+<p data-i18n="analyze-desc">Type tickers then click <b>▶ Run</b>. Uses RAG + your configured AI model.</p>
 <div class="input-group">
-<input type="text" id="ticker-input" placeholder="e.g. SCHD, BAC, INTC, IAU, AAPL" onkeydown="if(event.key==='Enter')addTickers()">
-<button class="btn btn-secondary" onclick="addTickers()">➕ Add</button>
-<button class="btn btn-secondary" onclick="clearTickers()">✕ Clear</button>
+<input type="text" id="ticker-input" data-i18n-placeholder="ticker-placeholder" placeholder="e.g. SCHD, BAC, INTC, IAU, AAPL" onkeydown="if(event.key==='Enter')addTickers()">
+<button class="btn btn-secondary" data-i18n="ticker-add" onclick="addTickers()">➕ Add</button>
+<button class="btn btn-secondary" data-i18n="ticker-clear" onclick="clearTickers()">✕ Clear</button>
 </div>
 <div style="margin:10px 0;display:flex;gap:6px;flex-wrap:wrap" id="ticker-chips"></div>
 <div class="action-bar">
@@ -108,8 +108,8 @@ pre{background:var(--surface2);border-radius:6px;padding:12px 16px;font-size:12p
 <option value="en">🇬🇧 English</option>
 <option value="zh-CN">🇨🇳 中文</option>
 </select>
-<button class="btn btn-primary" onclick="runAnalysis()" id="analyze-btn">▶ Run Analysis</button>
-<button class="btn btn-secondary" id="export-pdf-btn" style="display:none" onclick="exportPDF()">📄 PDF</button>
+<button class="btn btn-primary" data-i18n="analyze-run" onclick="runAnalysis()" id="analyze-btn">▶ Run Analysis</button>
+<button class="btn btn-secondary" data-i18n="export-pdf" id="export-pdf-btn" style="display:none" onclick="exportPDF()">📄 PDF</button>
 </div>
 </div>
 <div id="analysis-result"></div>
@@ -118,16 +118,16 @@ pre{background:var(--surface2);border-radius:6px;padding:12px 16px;font-size:12p
 <!-- ═══ Search ═══ -->
 <div id="tab-search" class="tab-content">
 <div class="card">
-<h2>📖 Search Library</h2>
-<p>Semantic search over 115K chunks from 110+ trading books.</p>
+<h2 data-i18n="search-title">📖 Search Library</h2>
+<p data-i18n="search-desc">Semantic search over 115K chunks from 110+ trading books.</p>
 <div class="input-group">
-<input type="text" id="search-input" placeholder="e.g. trailing stop loss, margin of safety" onkeydown="if(event.key==='Enter')doSearch()">
-<button class="btn btn-primary" onclick="doSearch()">🔍 Search</button>
+<input type="text" id="search-input" data-i18n-placeholder="search-placeholder" placeholder="e.g. trailing stop loss, margin of safety" onkeydown="if(event.key==='Enter')doSearch()">
+<button class="btn btn-primary" data-i18n="search-btn" onclick="doSearch()">🔍 Search</button>
 </div>
 <div style="margin-top:4px;font-size:11px;color:var(--text2)">
-Try: <a href="#" onclick="return fillSearch('risk management position sizing')">position sizing</a> ·
-<a href="#" onclick="return fillSearch('mark douglas trading psychology')">trading psychology</a> ·
-<a href="#" onclick="return fillSearch('candlestick patterns reversal')">candlestick reversal</a>
+<span data-i18n="search-try">Try:</span> <a href="#" onclick="return fillSearch('risk management position sizing')" data-i18n="search-pos">position sizing</a> ·
+<a href="#" onclick="return fillSearch('mark douglas trading psychology')" data-i18n="search-psych">trading psychology</a> ·
+<a href="#" onclick="return fillSearch('candlestick patterns reversal')" data-i18n="search-candle">candlestick reversal</a>
 </div>
 </div>
 <div id="search-result"></div>
@@ -135,20 +135,20 @@ Try: <a href="#" onclick="return fillSearch('risk management position sizing')">
 
 <!-- ═══ History ═══ -->
 <div id="tab-history" class="tab-content">
-<div class="card"><div style="display:flex;justify-content:space-between"><h2>📋 History</h2><button class="btn btn-secondary btn-sm" onclick="loadHistory()">↻ Refresh</button></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between"><h2 data-i18n="history-title">📋 History</h2><button class="btn btn-secondary btn-sm" data-i18n="history-refresh" onclick="loadHistory()">↻ Refresh</button></div></div>
 <div id="history-list"></div><div id="history-detail"></div>
 </div>
 
 <!-- ═══ Settings ═══ -->
 <div id="tab-settings" class="tab-content">
 <div class="card">
-<h2>⚙️ AI Model Settings</h2>
-<p>Choose <b>Local</b> (free, offline, private) or <b>Cloud</b> (uses DeepSeek, OpenAI, or any compatible API).</p>
+<h2 data-i18n="settings-title">⚙️ AI Model Settings</h2>
+<p data-i18n="settings-desc">Choose <b>Local</b> (free, offline, private) or <b>Cloud</b> (uses DeepSeek, OpenAI, or any compatible API).</p>
 
 <div class="cfg-sec">
-<h3>🧠 Provider</h3>
+<h3 data-i18n="settings-provider">🧠 Provider</h3>
 <div class="cfg-row">
-<label>Mode</label>
+<label data-i18n="settings-mode">Mode</label>
 <div class="flex">
 <select id="config-mode" onchange="onModeChange()" style="max-width:400px">
 <option value="local">🖥️ Local — Qwen2.5-1.5B (CPU, free, offline)</option>
@@ -160,14 +160,14 @@ Try: <a href="#" onclick="return fillSearch('risk management position sizing')">
 </div>
 
 <div class="cfg-sec" id="local-fields">
-<h3>🖥️ Local Model</h3>
+<h3 data-i18n="settings-local-title">🖥️ Local Model</h3>
 <div class="cfg-row">
-<label>GGUF File Path</label>
+<label data-i18n="settings-gguf">GGUF File Path</label>
 <div class="flex"><input type="text" id="config-model-path" placeholder="~/.../Qwen2.5-1.5B-Instruct-Q4_K_M.gguf" style="max-width:600px"></div>
-<div class="hint">Path to a GGUF model file on this machine.</div>
+<div class="hint" data-i18n="settings-gguf-hint">Path to a GGUF model file on this machine.</div>
 </div>
 <div class="cfg-row">
-<label>GPU Layers</label>
+<label data-i18n="settings-gpu">GPU Layers</label>
 <div class="flex">
 <select id="config-gpu-layers" style="max-width:300px">
 <option value="0">🚫 CPU only (~2GB RAM)</option>
@@ -179,34 +179,34 @@ Try: <a href="#" onclick="return fillSearch('risk management position sizing')">
 </div>
 
 <div class="cfg-sec cloud-box" id="cloud-fields">
-<h3>☁️ Cloud API</h3>
+<h3 data-i18n="settings-cloud-title">☁️ Cloud API</h3>
 <div class="cfg-row">
-<label>API Base URL</label>
+<label data-i18n="settings-api-url">API Base URL</label>
 <div class="flex"><input type="url" id="config-api-url" placeholder="https://api.deepseek.com/v1" style="max-width:500px"></div>
-<div class="hint">OpenAI-compatible endpoint. DeepSeek: <code>https://api.deepseek.com/v1</code></div>
+<div class="hint"><span data-i18n="settings-api-url-hint">OpenAI-compatible endpoint. DeepSeek:</span> <code>https://api.deepseek.com/v1</code></div>
 </div>
 <div class="cfg-row">
-<label>API Key</label>
+<label data-i18n="settings-api-key">API Key</label>
 <div class="flex"><input type="password" id="config-api-key" class="api-k" placeholder="sk-..." style="max-width:500px"></div>
-<div class="hint">🔒 Stored locally in config.yaml. Never sent elsewhere.</div>
+<div class="hint" data-i18n="settings-api-key-hint">🔒 Stored locally in config.yaml. Never sent elsewhere.</div>
 </div>
 <div class="cfg-row">
-<label>Model</label>
+<label data-i18n="settings-model">Model</label>
 <div class="flex" style="gap:6px">
 <select id="config-api-model" style="max-width:400px" class="model-dropdown">
-<option value="">— fetch models first —</option>
+<option value="" data-i18n="settings-model-placeholder">— fetch models first —</option>
 </select>
-<button class="btn btn-secondary btn-sm" onclick="fetchCloudModels()" id="fetch-btn">📡 Fetch Models</button>
-<button class="btn btn-secondary btn-sm" onclick="testCloudConn()" id="test-btn">🔌 Test</button>
+<button class="btn btn-secondary btn-sm" data-i18n="settings-fetch" onclick="fetchCloudModels()" id="fetch-btn">📡 Fetch Models</button>
+<button class="btn btn-secondary btn-sm" data-i18n="settings-test" onclick="testCloudConn()" id="test-btn">🔌 Test</button>
 </div>
 <div class="hint" id="cloud-status"></div>
 </div>
 </div>
 
 <div class="cfg-sec">
-<h3>🌐 Output</h3>
+<h3 data-i18n="settings-output">🌐 Output</h3>
 <div class="cfg-row">
-<label>Language</label>
+<label data-i18n="settings-lang">Language</label>
 <div class="flex"><select id="config-lang" style="max-width:200px">
 <option value="en">🇬🇧 English</option>
 <option value="zh-CN">🇨🇳 中文</option>
@@ -215,18 +215,18 @@ Try: <a href="#" onclick="return fillSearch('risk management position sizing')">
 </div>
 
 <div class="action-bar">
-<button class="btn btn-primary" onclick="saveConfig()">💾 Save Settings</button>
-<span id="config-status" style="display:none;font-size:13px">✓ Saved</span>
+<button class="btn btn-primary" data-i18n="settings-save" onclick="saveConfig()">💾 Save Settings</button>
+<span id="config-status" style="display:none;font-size:13px">✓ <span data-i18n="settings-saved">Saved</span></span>
 </div>
 </div>
 
 <div class="card">
-<h2>📊 System</h2>
+<h2 data-i18n="system-title">📊 System</h2>
 <table style="width:100%">
-<tr><td style="color:var(--text2);padding:4px 0">RAG Chunks</td><td id="info-chunks">—</td></tr>
-<tr><td style="color:var(--text2);padding:4px 0">Database</td><td id="info-db">—</td></tr>
-<tr><td style="color:var(--text2);padding:4px 0">Analyses Saved</td><td id="info-history">—</td></tr>
-<tr><td style="color:var(--text2);padding:4px 0">Active Model</td><td id="info-model">—</td></tr>
+<tr><td style="color:var(--text2);padding:4px 0" data-i18n="sys-chunks">RAG Chunks</td><td id="info-chunks">—</td></tr>
+<tr><td style="color:var(--text2);padding:4px 0" data-i18n="sys-db">Database</td><td id="info-db">—</td></tr>
+<tr><td style="color:var(--text2);padding:4px 0" data-i18n="sys-history">Analyses Saved</td><td id="info-history">—</td></tr>
+<tr><td style="color:var(--text2);padding:4px 0" data-i18n="sys-model">Active Model</td><td id="info-model">—</td></tr>
 </table>
 </div>
 </div>
@@ -383,7 +383,7 @@ async function runAnalysis(){
     const d=await r.json();
     if(d.error){rd.innerHTML=`<div class="card">Error: ${esc(d.error)}</div>`;return}
     lastOutput=d.output;lastTickers=[...tickers];
-    rd.innerHTML=`<div class="card"><h2>Results</h2>${mdToHtml(d.output)}</div>`;
+    rd.innerHTML=`<div class="card"><h2>${esc(i18n[curLang()]['results-title']||'Results')}</h2>${mdToHtml(d.output)}</div>`;
     document.getElementById('export-pdf-btn').style.display='inline-flex';
   }catch(e){rd.innerHTML=`<div class="card">Network: ${esc(e.message)}</div>`}
   finally{btn.disabled=false;btn.innerHTML='▶ Run Analysis'}
@@ -418,7 +418,7 @@ async function loadHistory(){
   dd.innerHTML='';ld.innerHTML='<div class="loading"><span class="spinner"></span></div>';
   try{
     const r=await fetch('/api/history');const h=await r.json();
-    if(!h.length){ld.innerHTML='<div class="card">No history.</div>';return}
+    if(!h.length){ld.innerHTML='<div class="card">'+esc(i18n[curLang()]['history-empty']||'No history.')+'</div>';return}
     ld.innerHTML=h.map(x=>`<div class="history-item" onclick="viewHistory('${x.id}')"><div class="tickers">${x.tickers.join(' · ')}</div><div class="meta"><span class="badge ${x.status==='ok'?'badge-green':'badge-red'}"></span>${x.status} · ${new Date(x.time).toLocaleString()}</div></div>`).join('')
   }catch(e){ld.innerHTML=`<div class="card">${esc(e.message)}</div>`}
 }
@@ -426,7 +426,7 @@ async function viewHistory(id){
   const dd=document.getElementById('history-detail');dd.innerHTML='<div class="loading"><span class="spinner"></span></div>';
   try{
     const r=await fetch(`/api/history/${id}`);const h=await r.json();
-    dd.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between"><h2>${h.tickers.join(' · ')}</h2><button class="btn btn-secondary btn-sm" onclick="exportHistPDF('${id}')">📄 PDF</button></div><div style="margin:8px 0"><span class="tag ${h.status==='ok'?'tag-green':'tag-red'}">${h.status}</span><span class="tag tag-gray">${h.lang}</span><span style="color:var(--text2);font-size:12px;margin-left:8px">${new Date(h.time).toLocaleString()}</span></div>${mdToHtml(h.output)}</div>`
+    dd.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between"><h2>${esc(h.tickers.join(' · '))}</h2><button class="btn btn-secondary btn-sm" onclick="exportHistPDF('${id}')">${esc(i18n[curLang()]['export-pdf']||'📄 PDF')}</button></div><div style="margin:8px 0"><span class="tag ${h.status==='ok'?'tag-green':'tag-red'}">${esc(h.status)}</span><span class="tag tag-gray">${esc(h.lang)}</span><span style="color:var(--text2);font-size:12px;margin-left:8px">${new Date(h.time).toLocaleString()}</span></div>${mdToHtml(h.output)}</div>`
   }catch(e){dd.innerHTML=`<div class="card">${esc(e.message)}</div>`}
 }
 async function exportHistPDF(id){
@@ -445,6 +445,7 @@ async function loadConfig(){
     const savedLang = c.output?.lang || 'en';
     document.getElementById('config-lang').value = savedLang;
     document.getElementById('lang-select').value = savedLang;
+    applyLangUI(savedLang);
     document.getElementById('config-api-url').value=m.api_url||'https://api.deepseek.com/v1';
     document.getElementById('config-api-key').value=m.api_key||'';
     if(m.api_url&&m.api_key){document.getElementById('config-mode').value='cloud'}else if(m.gpu_layers===-1){document.getElementById('config-mode').value='gpu'}else{document.getElementById('config-mode').value='local'}
@@ -524,6 +525,7 @@ async function saveConfig(){
   const lang = document.getElementById('config-lang').value;
   const cfg={model:{},output:{lang}};
   document.getElementById('lang-select').value = lang;
+  applyLangUI(lang);
   if(mode==='cloud'){
     cfg.model.api_url=document.getElementById('config-api-url').value.trim();
     cfg.model.api_key=document.getElementById('config-api-key').value.trim();
@@ -538,6 +540,128 @@ async function saveConfig(){
     toast('✅ Saved')
   }catch(e){toast('Save: '+e.message)}
 }
+
+// ── i18n ──
+const i18n = {
+  en: {
+    subtitle: '110+ ebooks · Offline LLM · Cloud API',
+    'tab-analyze': '🔍 Analyze',
+    'tab-search': '📖 Search',
+    'tab-history': '📋 History',
+    'tab-settings': '⚙️ Settings',
+    'analyze-title': '🔍 Run Analysis',
+    'analyze-desc': 'Type tickers then click ▶ Run. Uses RAG + your configured AI model.',
+    'ticker-placeholder': 'e.g. SCHD, BAC, INTC, IAU, AAPL',
+    'ticker-add': '➕ Add',
+    'ticker-clear': '✕ Clear',
+    'analyze-run': '▶ Run Analysis',
+    'export-pdf': '📄 PDF',
+    'search-title': '📖 Search Library',
+    'search-desc': 'Semantic search over 115K chunks from 110+ trading books.',
+    'search-placeholder': 'e.g. trailing stop loss, margin of safety',
+    'search-btn': '🔍 Search',
+    'search-try': 'Try:',
+    'search-pos': 'position sizing',
+    'search-psych': 'trading psychology',
+    'search-candle': 'candlestick reversal',
+    'history-title': '📋 History',
+    'history-refresh': '↻ Refresh',
+    'settings-title': '⚙️ AI Model Settings',
+    'settings-desc': 'Choose Local (free, offline, private) or Cloud (uses DeepSeek, OpenAI, or any compatible API).',
+    'settings-provider': '🧠 Provider',
+    'settings-mode': 'Mode',
+    'settings-local-title': '🖥️ Local Model',
+    'settings-gguf': 'GGUF File Path',
+    'settings-gguf-hint': 'Path to a GGUF model file on this machine.',
+    'settings-gpu': 'GPU Layers',
+    'settings-cloud-title': '☁️ Cloud API',
+    'settings-api-url': 'API Base URL',
+    'settings-api-url-hint': 'OpenAI-compatible endpoint. DeepSeek:',
+    'settings-api-key': 'API Key',
+    'settings-api-key-hint': '🔒 Stored locally. Never sent elsewhere.',
+    'settings-model': 'Model',
+    'settings-model-placeholder': '— fetch models first —',
+    'settings-fetch': '📡 Fetch Models',
+    'settings-test': '🔌 Test',
+    'settings-output': '🌐 Output',
+    'settings-lang': 'Language',
+    'settings-save': '💾 Save Settings',
+    'settings-saved': 'Saved',
+    'system-title': '📊 System',
+    'sys-chunks': 'RAG Chunks',
+    'sys-db': 'Database',
+    'sys-history': 'Analyses Saved',
+    'sys-model': 'Active Model',
+    'results-title': 'Results',
+    'history-empty': 'No history.',
+  },
+  'zh-CN': {
+    subtitle: '110+ 本电子书 · 离线 LLM · 云端 API',
+    'tab-analyze': '🔍 分析',
+    'tab-search': '📖 搜索',
+    'tab-history': '📋 历史',
+    'tab-settings': '⚙️ 设置',
+    'analyze-title': '🔍 运行分析',
+    'analyze-desc': '输入股票代码，点击 ▶ 运行。使用 RAG + AI 模型分析。',
+    'ticker-placeholder': '例如 SCHD, BAC, INTC, IAU, AAPL',
+    'ticker-add': '➕ 添加',
+    'ticker-clear': '✕ 清空',
+    'analyze-run': '▶ 运行分析',
+    'export-pdf': '📄 PDF',
+    'search-title': '📖 搜索图书馆',
+    'search-desc': '在 110+ 本交易书的 115K 数据块中进行语义搜索。',
+    'search-placeholder': '例如：移动止损，安全边际',
+    'search-btn': '🔍 搜索',
+    'search-try': '试试：',
+    'search-pos': '仓位管理',
+    'search-psych': '交易心理',
+    'search-candle': 'K线反转',
+    'history-title': '📋 历史',
+    'history-refresh': '↻ 刷新',
+    'settings-title': '⚙️ AI 模型设置',
+    'settings-desc': '选择 本地 (免费, 离线, 隐私) 或 云端 (使用 DeepSeek, OpenAI 或兼容 API)。',
+    'settings-provider': '🧠 提供商',
+    'settings-mode': '模式',
+    'settings-local-title': '🖥️ 本地模型',
+    'settings-gguf': 'GGUF 文件路径',
+    'settings-gguf-hint': '本机上 GGUF 模型文件的路径。',
+    'settings-gpu': 'GPU 层数',
+    'settings-cloud-title': '☁️ 云端 API',
+    'settings-api-url': 'API 基础地址',
+    'settings-api-url-hint': '兼容 OpenAI 的 API。DeepSeek：',
+    'settings-api-key': 'API 密钥',
+    'settings-api-key-hint': '🔒 本地存储，不会发送到别处。',
+    'settings-model': '模型',
+    'settings-model-placeholder': '— 请先获取模型列表 —',
+    'settings-fetch': '📡 获取模型',
+    'settings-test': '🔌 测试',
+    'settings-output': '🌐 输出',
+    'settings-lang': '语言',
+    'settings-save': '💾 保存设置',
+    'settings-saved': '已保存',
+    'system-title': '📊 系统',
+    'sys-chunks': 'RAG 数据块',
+    'sys-db': '数据库',
+    'sys-history': '分析记录',
+    'sys-model': '当前模型',
+    'results-title': '分析结果',
+    'history-empty': '暂无历史记录。',
+  }
+};
+
+function applyLangUI(lang){
+  const labels = i18n[lang] || i18n.en;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (labels[key]) el.innerHTML = labels[key];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (labels[key]) el.placeholder = labels[key];
+  });
+}
+
+const curLang = () => document.getElementById('lang-select').value || 'en';
 
 // ── Stats ──
 async function loadStats(){
