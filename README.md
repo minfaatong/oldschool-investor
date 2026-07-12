@@ -61,6 +61,19 @@ python3 analyze.py SCHD BAC -q
 **Default:** Qwen2.5-1.5B (Q4_K_M) — best quality-per-resource, runs CPU-only.
 Set via `config.yaml` or `--model` / `--gpu-layers` / `--cpu`.
 
+## Web UI
+
+A Flask-based web interface with markdown-rendered analysis output, full i18n (EN/中文), and PDF export.
+
+```bash
+# Start the web server
+cd trading-library-rag/ && python3 web/app.py
+# → http://localhost:7376
+```
+
+Supports both local GGUF models and cloud API backends (DeepSeek, OpenAI, compatible).
+Language setting persists across sessions via `config.yaml`.
+
 ## Project Structure
 
 ```
@@ -77,7 +90,12 @@ trading-library-rag/
 ├── benchmark_results.json ← latest benchmark data
 ├── ebooks_rag_db/         ← ChromaDB (1.1 GB, gitignored)
 ├── ebooks_extracted/      ← dedup cache (gitignored)
-└── reports/               ← generated PDFs (gitignored)
+├── web/                   ← Flask web app
+│   ├── app.py             ← backend API + PDF generation
+│   ├── templates/index.html ← single-page UI with embedded JS/CSS
+│   ├── static/style.css   ← (empty, styles in HTML)
+│   └── data/              ← history, logs, generated PDFs
+└── reports/               ← CLI-generated PDFs (gitignored)
 ```
 
 ## Source
