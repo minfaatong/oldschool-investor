@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trading Library RAG — Web Backend (Flask)"""
+"""Oldschool Investor — Web Backend (Flask)"""
 
 import json, os, subprocess, sys, uuid, yaml, logging
 from pathlib import Path

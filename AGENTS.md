@@ -1,4 +1,4 @@
-# Trading Library RAG — Agent Context
+# Oldschool Investor — Agent Context
 
 ## What is this?
 
