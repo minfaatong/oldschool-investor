@@ -19,25 +19,41 @@ Layer 2: Analysis (AI-powered)
 
 ## Quick Start
 
+### One-curl install
+
 ```bash
-# Analyze a single ticker
+curl -sSL https://raw.githubusercontent.com/minfaatong/oldschool-investor/main/install.sh | bash
+```
+
+Or preview first:
+
+```bash
+curl -sSL https://raw.githubusercontent.com/minfaatong/oldschool-investor/main/install.sh | bash -s -- --dryrun
+```
+
+The script handles: Python check, repo clone, pip deps, model download (~1.1 GB), default config.
+
+### Manual setup
+
+```bash
+git clone https://github.com/minfaatong/oldschool-investor.git
+cd oldschool-investor
+pip install -r requirements.txt  # or install deps individually
+# Download a GGUF model and point config.yaml at it
+```
+
+### Usage
+
+```bash
+# Web UI (with cloud API or local model)
+python3 web/app.py
+# → http://localhost:7376
+
+# CLI analysis (local model only)
 python3 analyze.py SCHD
-
-# Multiple tickers (space or comma separated)
-python3 analyze.py SCHD BAC SPYD
-python3 analyze.py "INTC,IAU,HSBC"
-
-# Chinese output
-python3 analyze.py BAC HSBC --lang zh-CN
-
-# CPU-only mode (for small models)
-python3 analyze.py SCHD --cpu
-
-# Custom model
-python3 analyze.py AAPL --model ~/models/phi-4-mini.gguf --gpu-layers -1
-
-# Quiet mode (for scripts/piping)
-python3 analyze.py SCHD BAC -q
+python3 analyze.py "SCHD BAC SPYD"
+python3 analyze.py SCHD --lang zh-CN
+python3 analyze.py AAPL --model ~/models/phi-4-mini.gguf --gpu-layers -1 -q
 ```
 
 ## Stats
@@ -63,11 +79,11 @@ Set via `config.yaml` or `--model` / `--gpu-layers` / `--cpu`.
 
 ## Web UI
 
-A Flask-based web interface with markdown-rendered analysis output, full i18n (EN/中文), and PDF export.
+A Flask-based web interface with markdown-rendered analysis output, full i18n (EN/中文), and PDF export. Supports both local GGUF models and cloud APIs (DeepSeek, OpenAI, compatible).
 
 ```bash
-# Start the web server
-cd trading-library-rag/ && python3 web/app.py
+# After running install.sh or manual setup:
+cd oldschool-investor && python3 web/app.py
 # → http://localhost:7376
 ```
 

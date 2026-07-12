@@ -4,6 +4,15 @@
 
 A local vector search database over 110+ trading and investment ebooks, with a two-layer analysis pipeline for generating investment verdicts.
 
+## Quick Install
+
+```bash
+curl -sSL https://raw.githubusercontent.com/minfaatong/oldschool-investor/main/install.sh | bash
+# Preview: add --dryrun flag
+```
+
+See [README.md](README.md) for manual setup and full usage.
+
 ## Project Location
 
 - **Root:** `/home/ngcheewei/Documents/trading-library-rag/`
