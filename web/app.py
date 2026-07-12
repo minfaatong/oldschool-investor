@@ -193,36 +193,55 @@ def cloud_analyze_ticker(ticker, lang, api_url, api_key, api_model):
         system = "你是一位拥有110+本交易投资书籍知识的资深投资分析师。分析以下股票/ETF并提供结构化结论。"
         verdict_fmt = "结论：买入 / 卖出 / 持有 / 减仓 / 加仓"
         conf_fmt = "信心：高 / 中 / 低"
+        market_label = "市场数据"
+        lib_label = "图书馆洞察"
+        task_label = "请按以下格式输出分析："
+        key_reason = "**关键理由：**"
+        analysis = "**分析：**"
+        bull = "- 看多理由（图书馆支撑）："
+        bear = "- 看空理由（图书馆支撑）："
+        action = "**操作：**"
+        rec = "- 建议："
+        stop = "- 建议止损/目标："
     else:
         system = "You are an investment analyst with knowledge from 110+ trading books including Graham's Intelligent Investor, O'Neil's CAN SLIM, Market Wizards, and technical analysis classics."
         verdict_fmt = "**Verdict:** BUY / SELL / HOLD / TRIM / ACCUMULATE"
         conf_fmt = "**Confidence:** High / Moderate / Low"
+        market_label = "Market Data"
+        lib_label = "Library Insights"
+        task_label = "Provide analysis in this exact format:"
+        key_reason = "**Key Reason:**"
+        analysis = "**Analysis:**"
+        bull = "- Bull case (library-backed):"
+        bear = "- Bear case (library-backed):"
+        action = "**Action:**"
+        rec = "- Recommendation:"
+        stop = "- Suggested stop/target:"
 
     market_text = "\n".join(market_lines)
     rag_text = "\n\n".join(rag_lines)[:3000]
 
-    user = f"""## {ticker} - {n}
+    user = f"""Analysis request for {ticker} - {n}
 
-### Market Data
+Market data:
 {market_text}
 
-### Library Insights
+Library:
 {rag_text}
 
-### Task
-Provide analysis in this exact format:
+---
 
 {verdict_fmt}
 {conf_fmt}
-**Key Reason:** One sentence
+{key_reason} One sentence
 
-**Analysis:**
-- Bull case (library-backed):
-- Bear case (library-backed):
+{analysis}
+{bull}
+{bear}
 
-**Action:**
-- Recommendation:
-- Suggested stop/target:"""
+{action}
+{rec}
+{stop}"""
 
     log.info(f"  Prompt built: market={len(market_text)} rag={len(rag_text)} total={len(user)}")
 
@@ -259,8 +278,8 @@ def analyze():
             outputs = []
             for ticker in tickers:
                 result = cloud_analyze_ticker(ticker, lang, m["api_url"], m["api_key"], m.get("api_model", "deepseek-v4-flash"))
-                outputs.append(result)
-            output = "\n\n".join(outputs)
+                outputs.append(f"## {ticker}\n\n{result}")
+            output = "\n\n---\n\n".join(outputs)
             status = "ok"
         else:
             r = subprocess.run([sys.executable, str(ANALYZE)] + tickers +
@@ -296,6 +315,18 @@ def get_history_item(aid):
         if h["id"] == aid: return jsonify(h)
     return jsonify({"error": "not found"}), 404
 
+# ── Markdown → HTML ──
+def render_markdown(text):
+    """Convert markdown text to safe HTML for PDF rendering."""
+    from markdown_it import MarkdownIt
+    md = MarkdownIt()
+    html = md.render(text)
+    # Style it for the dark report
+    return f'''<div class="md-body">
+{html}
+</div>'''
+
+
 # ── PDF ──
 @app.route("/api/pdf", methods=["POST"])
 def gen_pdf():
@@ -311,13 +342,24 @@ def gen_pdf():
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     name = f"report_{ts}.pdf"
     fp = pdf_dir / name
-    safe = content.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
-    h = f"""<!DOCTYPE html><html><meta charset="utf-8">
-<style>body{{font-family:sans-serif;margin:2cm;font-size:11pt;line-height:1.6}}
-h2{{color:#1a1a2e;border-bottom:2px solid #e94560}}</style>
-<h2>📊 Analysis: {', '.join(tickers)}</h2>
-<p>{datetime.now().strftime('%Y-%m-%d %H:%M')} GMT+8</p>
-<pre style="white-space:pre-wrap;font-family:sans-serif">{safe}</pre></html>"""
+    rendered = render_markdown(content)
+    h = f"""<!DOCTYPE html><html lang="en"><meta charset="utf-8">
+<style>
+body{{font-family:sans-serif;margin:2cm;font-size:11pt;line-height:1.8;color:#1a1a1a}}
+h1,h2,h3{{color:#1a1a2e}}
+h2{{border-bottom:2px solid #e94560;padding-bottom:4px}}
+pre{{background:#f5f5f5;padding:10px 14px;border-radius:6px;overflow-x:auto;font-size:10pt}}
+code{{background:#f0f0f0;padding:1px 4px;border-radius:3px;font-size:10pt}}
+ul,ol{{margin:6px 0 6px 22px}}
+li{{margin:2px 0}}
+hr{{border:none;border-top:2px solid #ddd;margin:16px 0}}
+blockquote{{border-left:4px solid #e94560;padding:4px 14px;margin:8px 0;color:#555;font-style:italic}}
+.md-body strong{{color:#1a1a2e}}
+.md-body em{{color:#666}}
+</style>
+<h1>📊 Analysis: {', '.join(tickers)}</h1>
+<p style="color:#888">{datetime.now().strftime('%Y-%m-%d %H:%M')} GMT+8</p>
+{rendered}</html>"""
     HTML(string=h).write_pdf(str(fp))
     log.info(f"PDF generated: {name}")
     return jsonify({"name": name})
