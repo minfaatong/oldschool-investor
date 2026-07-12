@@ -35,6 +35,8 @@ python3 /home/ngcheewei/Documents/trading-library-rag/query_rag.py "your questio
 
 ## Layer 2 — Analysis Pipeline (AI-powered)
 
+### CLI (local models)
+
 ```bash
 # One command: market data → RAG → local LLM → verdict
 python3 /home/ngcheewei/Documents/trading-library-rag/analyze.py TICKERS...
@@ -44,6 +46,26 @@ python3 analyze.py SCHD BAC SPYD
 python3 analyze.py INTC,IAU --lang zh-CN
 python3 analyze.py AAPL --model ~/models/gguf --cpu
 ```
+
+### Web UI (local + cloud)
+
+```bash
+# Start the web interface on http://localhost:7376
+python3 /home/ngcheewei/Documents/trading-library-rag/web/app.py
+```
+
+The web UI supports **both local GGUF models and cloud APIs** (DeepSeek, OpenAI, compatible).
+Configure in Settings panel — URL, API key, model name.
+Settings persist in `config.yaml`.
+
+**Features:**
+- Ticker input with ①②③ step guidance
+- Markdown-rendered analysis with verdict/confidence badges
+- Ticker auto-highlight (34 known symbols)
+- Full i18n — switch EN / 中文, saved per session
+- Search tab for direct RAG queries over the library
+- History tab with click-to-view and PDF export
+- PDF export renders markdown via weasyprint (server-side)
 
 ### Auto-detected ticker types
 
