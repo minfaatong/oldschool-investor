@@ -4,3 +4,12 @@ ebooks_extracted/
 
 # Generated reports (data, not source)
 reports/
+
+# Web app runtime data
+web/data/
+web/data/reports/
+
+# Python cache
+__pycache__/
+**/__pycache__/
+*.pyc
