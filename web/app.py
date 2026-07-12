@@ -24,30 +24,23 @@ def index():
     return html, 200, {"Content-Type": "text/html; charset=utf-8"}
 
 # ── Config ──
-def load_config_raw():
+def load_cfg():
     if CONFIG_FILE.exists():
         return yaml.safe_load(CONFIG_FILE.read_text()) or {}
-    default = CONFIG_FILE.with_name("config.default.yaml")
-    if default.exists():
-        return yaml.safe_load(default.read_text()) or {}
-    return {}
+    d = CONFIG_FILE.with_name("config.default.yaml")
+    return yaml.safe_load(d.read_text()) if d.exists() else {}
 
-def save_config_raw(cfg):
+def save_cfg(c):
     with open(CONFIG_FILE, "w") as f:
-        yaml.dump(cfg, f, default_flow_style=False)
+        yaml.dump(c, f, default_flow_style=False)
 
 @app.route("/api/config", methods=["GET", "POST"])
 def config():
     if request.method == "POST":
-        cfg = request.json or {}
-        mp = cfg.get("model", {}).get("path", "")
-        if mp:
-            expanded = os.path.expanduser(mp)
-            if not os.path.exists(expanded):
-                return jsonify({"error": f"Model not found: {expanded}"}), 400
-        save_config_raw(cfg)
-        return jsonify({"status": "saved"})
-    return jsonify(load_config_raw())
+        c = request.json or {}
+        save_cfg(c)
+        return jsonify({"status": "saved", "time": datetime.now().isoformat()})
+    return jsonify(load_cfg())
 
 # ── History ──
 def load_history():
@@ -55,28 +48,164 @@ def load_history():
         return json.loads(HISTORY.read_text())
     return []
 
-def save_history(entry):
+def save_history(e):
     h = load_history()
-    h.insert(0, entry)
-    while len(h) > 100:
-        h.pop()
+    h.insert(0, e)
+    while len(h) > 100: h.pop()
     HISTORY.write_text(json.dumps(h, indent=2))
 
-# ── API routes ──
+# ── Cloud API helpers ──
+def cloud_completion(messages, model, api_url, api_key, max_tokens=600, temp=0.2):
+    import urllib.request
+    url = api_url.rstrip("/") + "/chat/completions"
+    body = json.dumps({
+        "model": model,
+        "messages": messages,
+        "max_tokens": max_tokens,
+        "temperature": temp,
+    }).encode()
+    req = urllib.request.Request(url, data=body,
+        headers={"Content-Type": "application/json",
+                 "Authorization": f"Bearer {api_key}"})
+    resp = urllib.request.urlopen(req, timeout=180)
+    return json.loads(resp.read())
+
+def cloud_list_models(api_url, api_key):
+    import urllib.request
+    url = api_url.rstrip("/") + "/models"
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {api_key}"})
+    resp = urllib.request.urlopen(req, timeout=15)
+    return json.loads(resp.read())
+
+# ── Routes ──
 @app.route("/api/health")
 def health():
     return jsonify({"ok": True, "time": datetime.now().isoformat()})
 
 @app.route("/api/search", methods=["POST"])
 def search():
-    data = request.json or {}
-    q = data.get("query", "")
-    k = int(data.get("top_k", 5))
-    if not q:
-        return jsonify({"error": "query required"}), 400
+    d = request.json or {}
+    q, k = d.get("query", ""), int(d.get("top_k", 5))
+    if not q: return jsonify({"error": "query required"}), 400
     r = subprocess.run([sys.executable, str(QUERY), q, "--top-k", str(k)],
                        capture_output=True, text=True, timeout=60)
     return jsonify({"raw": r.stdout, "query": q})
+
+# ── Cloud: test connection + fetch models ──
+@app.route("/api/cloud/test", methods=["POST"])
+def cloud_test():
+    d = request.json or {}
+    url = d.get("url", "").rstrip("/")
+    key = d.get("key", "")
+    model = d.get("model", "")
+    if not url or not key:
+        return jsonify({"ok": False, "error": "URL and API key required"}), 400
+    try:
+        # First try listing models (works for DeepSeek, OpenAI, etc)
+        models_resp = cloud_list_models(url, key)
+        available = [m["id"] for m in models_resp.get("data", [])]
+        # Then do a quick chat test
+        reply = ""
+        if model:
+            try:
+                resp = cloud_completion(
+                    [{"role": "user", "content": "Reply OK in 1 word"}],
+                    model, url, key, max_tokens=10, temp=0
+                )
+                reply = resp["choices"][0]["message"]["content"]
+            except:
+                reply = "model test skipped"
+        return jsonify({
+            "ok": True,
+            "reply": reply,
+            "models": available[:50],
+            "model_count": len(available)
+        })
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)})
+
+# ── Analyze ──
+def build_analysis_prompt(tickers, cfg):
+    """Build system + user prompt for cloud analysis."""
+    lang = cfg.get("output", {}).get("lang", "en")
+
+    if lang == "zh-CN":
+        system = "你是一位拥有110+本交易投资书籍知识的资深投资分析师。分析以下股票/ETF并提供结构化结论。"
+        verdict_label = "结论：买入 / 卖出 / 持有 / 减仓 / 加仓"
+        conf_label = "信心：高 / 中 / 低"
+    else:
+        system = "You are an investment analyst with knowledge from 110+ trading books including Graham's Intelligent Investor, O'Neil's CAN SLIM, Market Wizards, and technical analysis classics."
+        verdict_label = "**Verdict:** BUY / SELL / HOLD / TRIM / ACCUMULATE"
+        conf_label = "**Confidence:** High / Moderate / Low"
+
+    user_parts = []
+    import urllib.request
+    for ticker in tickers:
+        # Market data
+        market_info = "N/A"
+        try:
+            url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=1y&interval=1d"
+            r = urllib.request.urlopen(urllib.request.Request(url,
+                headers={"User-Agent": "Mozilla/5.0"}), timeout=15)
+            j = json.loads(r.read())
+            m = j["chart"]["result"][0]["meta"]
+            p = m.get("regularMarketPrice", "?")
+            h = m.get("fiftyTwoWeekHigh", "?")
+            l = m.get("fiftyTwoWeekLow", "?")
+            n = m.get("longName") or m.get("shortName") or ticker
+            # 3mo data for MA
+            try:
+                url3 = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=3mo&interval=1d"
+                r3 = urllib.request.urlopen(urllib.request.Request(url3,
+                    headers={"User-Agent": "Mozilla/5.0"}), timeout=15)
+                j3 = json.loads(r3.read())
+                c3 = [c for c in j3["chart"]["result"][0]["indicators"]["quote"][0]["close"] if c]
+                ma20 = round(sum(c3[-20:])/min(20,len(c3)), 2) if c3 else "?"
+            except:
+                ma20 = "?"
+            market_info = f"${p} | 52wk: ${l}-${h} | MA20: ${ma20}"
+        except:
+            n = ticker
+
+        # RAG insights
+        rag = ""
+        try:
+            r = subprocess.run([sys.executable, str(QUERY),
+                f"valuation analysis technicals {ticker}", "--top-k", "2"],
+                capture_output=True, text=True, timeout=60)
+            rag = r.stdout[:1500]
+        except:
+            pass
+
+        user_parts.append(f"""
+## {ticker} - {n}
+Market: {market_info}
+
+Library Insights:
+{rag}
+""")
+
+    user_prompt = f"""
+{chr(10).join(user_parts)}
+
+## Task
+Provide analysis for each ticker in this exact format:
+
+{ticker_labels[0] if False else ""}
+{verdict_label}
+{conf_label}
+**Key Reason:** One sentence
+
+**Analysis:**
+- Bull case:
+- Bear case:
+
+**Action:**
+- Recommendation:
+- Stop/target:
+
+"""
+    return system, user_prompt
 
 @app.route("/api/analyze", methods=["POST"])
 def analyze():
@@ -85,26 +214,51 @@ def analyze():
     lang = data.get("lang", "en")
     if isinstance(tickers, str):
         tickers = [t.strip().upper() for t in tickers.replace(",", " ").split() if t.strip()]
-    if not tickers:
-        return jsonify({"error": "tickers required"}), 400
+    if not tickers: return jsonify({"error": "tickers required"}), 400
     aid = uuid.uuid4().hex[:8]
+    cfg = load_cfg()
+    m = cfg.get("model", {})
+    is_cloud = m.get("api_url") and m.get("api_key")
+
     try:
-        r = subprocess.run([sys.executable, str(ANALYZE)] + tickers +
-                           ["--lang", lang, "-q"],
-                           capture_output=True, text=True, timeout=600)
+        if is_cloud:
+            api_url = m["api_url"]
+            api_key = m["api_key"]
+            api_model = m.get("api_model", "deepseek-v4-flash")
+
+            system, user = build_analysis_prompt(tickers, cfg)
+            resp = cloud_completion(
+                [{"role": "system", "content": system},
+                 {"role": "user", "content": user}],
+                api_model, api_url, api_key,
+                max_tokens=800, temp=0.2
+            )
+            result = resp["choices"][0]["message"]["content"]
+            model_used = resp.get("model", api_model)
+            output = result + f"\n\n---\n*Analyzed via {model_used}*"
+            status = "ok"
+        else:
+            r = subprocess.run([sys.executable, str(ANALYZE)] + tickers +
+                               ["--lang", lang, "-q"],
+                               capture_output=True, text=True, timeout=600)
+            output = r.stdout
+            status = "ok" if r.returncode == 0 else "error"
+
         entry = {"id": aid, "tickers": tickers, "lang": lang,
                  "time": datetime.now().isoformat(),
-                 "status": "ok" if r.returncode == 0 else "error",
-                 "output": r.stdout, "stderr": r.stderr}
+                 "status": status, "output": output}
         save_history(entry)
         return jsonify(entry)
     except subprocess.TimeoutExpired:
         entry = {"id": aid, "tickers": tickers, "lang": lang,
                  "time": datetime.now().isoformat(),
-                 "status": "timeout", "output": "", "stderr": "timed out >600s"}
+                 "status": "timeout", "output": "", "stderr": "timed out"}
         save_history(entry)
         return jsonify(entry), 504
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
+# ── History ──
 @app.route("/api/history")
 def get_history():
     return jsonify(load_history()[:50])
@@ -112,15 +266,15 @@ def get_history():
 @app.route("/api/history/<aid>")
 def get_history_item(aid):
     for h in load_history():
-        if h["id"] == aid:
-            return jsonify(h)
+        if h["id"] == aid: return jsonify(h)
     return jsonify({"error": "not found"}), 404
 
+# ── PDF ──
 @app.route("/api/pdf", methods=["POST"])
 def generate_pdf():
-    data = request.json or {}
-    content = data.get("content", "")
-    tickers = data.get("tickers", "analysis")
+    d = request.json or {}
+    content = d.get("content", "")
+    tickers = d.get("tickers", "analysis")
     try:
         from weasyprint import HTML
     except ImportError:
@@ -129,29 +283,26 @@ def generate_pdf():
     pdf_dir.mkdir(parents=True, exist_ok=True)
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     name = f"report_{ts}.pdf"
-    path = pdf_dir / name
-    safe = content.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    safe = safe.replace("\n", "<br>")
-    html = f"""<!DOCTYPE html><html><head><meta charset="utf-8">
+    fp = pdf_dir / name
+    safe = content.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\n","<br>")
+    h = f"""<!DOCTYPE html><html><meta charset="utf-8">
 <style>body{{font-family:sans-serif;margin:2cm;font-size:11pt;line-height:1.6}}
-h2{{color:#1a1a2e;border-bottom:2px solid #e94560;padding-bottom:4px}}</style></head><body>
+h2{{color:#1a1a2e;border-bottom:2px solid #e94560}}</style>
 <h2>📊 Analysis: {', '.join(tickers)}</h2>
 <p>{datetime.now().strftime('%Y-%m-%d %H:%M')} GMT+8</p>
-<pre style="white-space:pre-wrap;font-family:sans-serif;font-size:10pt">{safe}</pre></body></html>"""
-    HTML(string=html).write_pdf(str(path))
-    return jsonify({"path": str(path), "name": name})
+<pre style="white-space:pre-wrap;font-family:sans-serif">{safe}</pre></html>"""
+    HTML(string=h).write_pdf(str(fp))
+    return jsonify({"name": name})
 
 @app.route("/api/reports")
 def list_reports():
-    files = sorted((DATA / "reports").glob("*.pdf"), key=os.path.getmtime, reverse=True)
-    return jsonify([{"name": f.name, "size": f.stat().st_size,
-                     "time": datetime.fromtimestamp(f.stat().st_mtime).isoformat()} for f in files[:20]])
+    files = sorted((DATA/"reports").glob("*.pdf"), key=os.path.getmtime, reverse=True)
+    return jsonify([{"name":f.name,"size":f.stat().st_size,"time":datetime.fromtimestamp(f.stat().st_mtime).isoformat()} for f in files[:20]])
 
 @app.route("/api/reports/<name>")
 def get_report(name):
-    path = DATA / "reports" / name
-    if path.exists():
-        return send_file(str(path), mimetype="application/pdf")
+    fp = DATA/"reports"/name
+    if fp.exists(): return send_file(str(fp), mimetype="application/pdf")
     return jsonify({"error": "not found"}), 404
 
 @app.route("/api/stats")
@@ -161,9 +312,12 @@ def stats():
         dbp = PROJECT / "ebooks_rag_db"
         col = chromadb.PersistentClient(path=str(dbp)).get_collection("ebooks")
         size = sum(f.stat().st_size for f in dbp.rglob("*") if f.is_file())
-        return jsonify({"chunks": col.count(), "db_gb": round(size / 1e9, 2), "history": len(load_history())})
-    except:
-        return jsonify({"chunks": 0, "db_gb": 0, "history": 0})
+        cfg = load_cfg()
+        model_name = cfg.get("model", {}).get("api_model", "local")
+        return jsonify({"chunks": col.count(), "db_gb": round(size/1e9, 2),
+                        "history": len(load_history()), "model": model_name})
+    except Exception as e:
+        return jsonify({"chunks": 0, "db_gb": 0, "history": 0, "model": "?"})
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 7376))
