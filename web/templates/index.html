@@ -692,6 +692,14 @@ function applyLangUI(lang){
     const key = el.getAttribute('data-i18n-placeholder');
     if (labels[key]) el.placeholder = labels[key];
   });
+  // Re-render stats bar with current stats data + new language
+  const statsEl = document.getElementById('stats-bar');
+  if (statsEl && window._lastStats) {
+    const s = window._lastStats;
+    const c = (s.chunks||0).toLocaleString(), d = s.db_gb !== undefined ? s.db_gb+' GB' : '—', h = s.history||'0';
+    const tpl = labels['stats'] || (lang==='zh-CN' ? '📚 {chunks} 数据块 · 💾 {db} · 📋 {history} 条分析' : '📚 {chunks} chunks · 💾 {db} · 📋 {history} analyses');
+    statsEl.innerHTML = tpl.replace('{chunks}',c).replace('{db}',d).replace('{history}',h);
+  }
   // Translate <select> options via data-i18n-labels mapping on the <select> element
   // Each select has data-i18n-labels="mode-local,mode-gpu,mode-cloud" or similar
   // We store the originals on first call, then always rebuild
@@ -731,6 +739,7 @@ async function loadConfigAndStats(){
   // Load stats
   try{
     const s=await(await fetch('/api/stats')).json();
+    window._lastStats = s;
     const c=(s.chunks||0).toLocaleString(),d=s.db_gb!==undefined?s.db_gb+' GB':'—',h=s.history||'0';
     const tpl = i18n[curLang()]['stats'];
     document.getElementById('stats-bar').innerHTML = tpl.replace('{chunks}',c).replace('{db}',d).replace('{history}',h);
