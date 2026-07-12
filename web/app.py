@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Trading Library RAG — Web Backend (Flask)"""
 
-import json, os, subprocess, sys, uuid, yaml
+import json, os, subprocess, sys, uuid, yaml, logging
 from pathlib import Path
 from datetime import datetime
 from flask import Flask, request, jsonify, send_file
@@ -14,6 +14,16 @@ DATA = PROJECT / "web" / "data"
 HISTORY = DATA / "history.json"
 CONFIG_FILE = PROJECT / "config.yaml"
 DATA.mkdir(parents=True, exist_ok=True)
+
+# ── Logging ──
+log_fp = DATA / "server.log"
+logging.basicConfig(
+    filename=str(log_fp), level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    filemode="a"
+)
+log = logging.getLogger(__name__)
+log.info("=== Server starting ===")
 
 app = Flask(__name__, static_folder="../static", template_folder="../templates")
 CORS(app)
@@ -33,6 +43,7 @@ def load_cfg():
 def save_cfg(c):
     with open(CONFIG_FILE, "w") as f:
         yaml.dump(c, f, default_flow_style=False)
+    log.info(f"Config saved: {json.dumps(c, default=str)[:200]}")
 
 @app.route("/api/config", methods=["GET", "POST"])
 def config():
@@ -54,8 +65,8 @@ def save_history(e):
     while len(h) > 100: h.pop()
     HISTORY.write_text(json.dumps(h, indent=2))
 
-# ── Cloud API helpers ──
-def cloud_completion(messages, model, api_url, api_key, max_tokens=600, temp=0.2):
+# ── Cloud helpers ──
+def cloud_completion(messages, model, api_url, api_key, max_tokens=800, temp=0.2):
     import urllib.request
     url = api_url.rstrip("/") + "/chat/completions"
     body = json.dumps({
@@ -64,18 +75,15 @@ def cloud_completion(messages, model, api_url, api_key, max_tokens=600, temp=0.2
         "max_tokens": max_tokens,
         "temperature": temp,
     }).encode()
+    log.info(f"Cloud API call: model={model} url={url} messages_len={sum(len(m.get('content','')) for m in messages)}")
     req = urllib.request.Request(url, data=body,
         headers={"Content-Type": "application/json",
                  "Authorization": f"Bearer {api_key}"})
     resp = urllib.request.urlopen(req, timeout=180)
-    return json.loads(resp.read())
-
-def cloud_list_models(api_url, api_key):
-    import urllib.request
-    url = api_url.rstrip("/") + "/models"
-    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {api_key}"})
-    resp = urllib.request.urlopen(req, timeout=15)
-    return json.loads(resp.read())
+    data = json.loads(resp.read())
+    reply = data["choices"][0]["message"]["content"]
+    log.info(f"Cloud API response: {len(reply)} chars, model={data.get('model','?')}")
+    return reply, data.get("model", model)
 
 # ── Routes ──
 @app.route("/api/health")
@@ -91,7 +99,13 @@ def search():
                        capture_output=True, text=True, timeout=60)
     return jsonify({"raw": r.stdout, "query": q})
 
-# ── Cloud: test connection + fetch models ──
+@app.route("/api/logs")
+def get_logs():
+    if log_fp.exists():
+        lines = log_fp.read_text().split("\n")[-100:]
+        return jsonify({"logs": lines})
+    return jsonify({"logs": ["no logs"]})
+
 @app.route("/api/cloud/test", methods=["POST"])
 def cloud_test():
     d = request.json or {}
@@ -101,111 +115,129 @@ def cloud_test():
     if not url or not key:
         return jsonify({"ok": False, "error": "URL and API key required"}), 400
     try:
-        # First try listing models (works for DeepSeek, OpenAI, etc)
-        models_resp = cloud_list_models(url, key)
-        available = [m["id"] for m in models_resp.get("data", [])]
-        # Then do a quick chat test
+        import urllib.request
+        models_url = url + "/models"
+        req = urllib.request.Request(models_url, headers={"Authorization": f"Bearer {key}"})
+        resp = urllib.request.urlopen(req, timeout=15)
+        models_data = json.loads(resp.read())
+        available = [m["id"] for m in models_data.get("data", [])]
         reply = ""
         if model:
-            try:
-                resp = cloud_completion(
-                    [{"role": "user", "content": "Reply OK in 1 word"}],
-                    model, url, key, max_tokens=10, temp=0
-                )
-                reply = resp["choices"][0]["message"]["content"]
-            except:
-                reply = "model test skipped"
-        return jsonify({
-            "ok": True,
-            "reply": reply,
-            "models": available[:50],
-            "model_count": len(available)
-        })
+            reply, _ = cloud_completion(
+                [{"role": "user", "content": "Reply with just: OK"}],
+                model, url, key, max_tokens=10, temp=0)
+        log.info(f"Cloud test: {len(available)} models found, reply={reply[:50]}")
+        return jsonify({"ok": True, "reply": reply, "models": available[:50], "model_count": len(available)})
     except Exception as e:
+        log.error(f"Cloud test failed: {e}")
         return jsonify({"ok": False, "error": str(e)})
 
-# ── Analyze ──
-def build_analysis_prompt(tickers, cfg):
-    """Build system + user prompt for cloud analysis."""
-    lang = cfg.get("output", {}).get("lang", "en")
+# ── Core: cloud analysis ──
+def cloud_analyze_ticker(ticker, lang, api_url, api_key, api_model):
+    """Run full analysis for one ticker using cloud API."""
+    log.info(f"Cloud analyze: {ticker}")
 
-    if lang == "zh-CN":
-        system = "你是一位拥有110+本交易投资书籍知识的资深投资分析师。分析以下股票/ETF并提供结构化结论。"
-        verdict_label = "结论：买入 / 卖出 / 持有 / 减仓 / 加仓"
-        conf_label = "信心：高 / 中 / 低"
-    else:
-        system = "You are an investment analyst with knowledge from 110+ trading books including Graham's Intelligent Investor, O'Neil's CAN SLIM, Market Wizards, and technical analysis classics."
-        verdict_label = "**Verdict:** BUY / SELL / HOLD / TRIM / ACCUMULATE"
-        conf_label = "**Confidence:** High / Moderate / Low"
+    # 1. Market data
+    market_lines = []
+    try:
+        import urllib.request
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=1y&interval=1d"
+        r = urllib.request.urlopen(urllib.request.Request(url,
+            headers={"User-Agent": "Mozilla/5.0"}), timeout=15)
+        j = json.loads(r.read())
+        m = j["chart"]["result"][0]["meta"]
+        p = m.get("regularMarketPrice", "?")
+        h = m.get("fiftyTwoWeekHigh", "?")
+        l = m.get("fiftyTwoWeekLow", "?")
+        n = m.get("longName") or m.get("shortName") or ticker
+        name = m.get("exchangeName", "")
+        market_lines.append(f"Price: ${p} | 52wk: ${l} - ${h}")
 
-    user_parts = []
-    import urllib.request
-    for ticker in tickers:
-        # Market data
-        market_info = "N/A"
+        # 3mo for MA
         try:
-            url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=1y&interval=1d"
-            r = urllib.request.urlopen(urllib.request.Request(url,
+            url3 = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=3mo&interval=1d"
+            r3 = urllib.request.urlopen(urllib.request.Request(url3,
                 headers={"User-Agent": "Mozilla/5.0"}), timeout=15)
-            j = json.loads(r.read())
-            m = j["chart"]["result"][0]["meta"]
-            p = m.get("regularMarketPrice", "?")
-            h = m.get("fiftyTwoWeekHigh", "?")
-            l = m.get("fiftyTwoWeekLow", "?")
-            n = m.get("longName") or m.get("shortName") or ticker
-            # 3mo data for MA
-            try:
-                url3 = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=3mo&interval=1d"
-                r3 = urllib.request.urlopen(urllib.request.Request(url3,
-                    headers={"User-Agent": "Mozilla/5.0"}), timeout=15)
-                j3 = json.loads(r3.read())
-                c3 = [c for c in j3["chart"]["result"][0]["indicators"]["quote"][0]["close"] if c]
-                ma20 = round(sum(c3[-20:])/min(20,len(c3)), 2) if c3 else "?"
-            except:
-                ma20 = "?"
-            market_info = f"${p} | 52wk: ${l}-${h} | MA20: ${ma20}"
-        except:
-            n = ticker
-
-        # RAG insights
-        rag = ""
-        try:
-            r = subprocess.run([sys.executable, str(QUERY),
-                f"valuation analysis technicals {ticker}", "--top-k", "2"],
-                capture_output=True, text=True, timeout=60)
-            rag = r.stdout[:1500]
+            j3 = json.loads(r3.read())
+            c3 = [c for c in j3["chart"]["result"][0]["indicators"]["quote"][0]["close"] if c]
+            if c3:
+                ret3 = (c3[-1]/c3[0]-1)*100
+                ma20 = sum(c3[-20:])/min(20,len(c3))
+                market_lines.append(f"3mo return: {ret3:+.1f}% | MA20: ${ma20:.2f}")
+                market_lines.append(f"3mo range: ${min(c3):.2f} - ${max(c3):.2f}")
         except:
             pass
+        log.info(f"  Market data: {n} ${p}")
+    except Exception as e:
+        log.warning(f"  Market data failed: {e}")
+        n = ticker
+        market_lines.append("Market data unavailable")
 
-        user_parts.append(f"""
-## {ticker} - {n}
-Market: {market_info}
+    # 2. RAG insights
+    rag_lines = []
+    try:
+        for q in [
+            f"{ticker} stock analysis fundamentals valuation",
+            f"{ticker} technical analysis trend",
+        ]:
+            r = subprocess.run([sys.executable, str(QUERY), q, "--top-k", "2"],
+                               capture_output=True, text=True, timeout=60)
+            if r.stdout.strip():
+                rag_lines.append(r.stdout[:2000])
+        log.info(f"  RAG: {sum(len(x) for x in rag_lines)} chars")
+    except Exception as e:
+        log.warning(f"  RAG failed: {e}")
 
-Library Insights:
-{rag}
-""")
+    # 3. Build prompt
+    if lang == "zh-CN":
+        system = "你是一位拥有110+本交易投资书籍知识的资深投资分析师。分析以下股票/ETF并提供结构化结论。"
+        verdict_fmt = "结论：买入 / 卖出 / 持有 / 减仓 / 加仓"
+        conf_fmt = "信心：高 / 中 / 低"
+    else:
+        system = "You are an investment analyst with knowledge from 110+ trading books including Graham's Intelligent Investor, O'Neil's CAN SLIM, Market Wizards, and technical analysis classics."
+        verdict_fmt = "**Verdict:** BUY / SELL / HOLD / TRIM / ACCUMULATE"
+        conf_fmt = "**Confidence:** High / Moderate / Low"
 
-    user_prompt = f"""
-{chr(10).join(user_parts)}
+    market_text = "\n".join(market_lines)
+    rag_text = "\n\n".join(rag_lines)[:3000]
 
-## Task
-Provide analysis for each ticker in this exact format:
+    user = f"""## {ticker} - {n}
 
-{ticker_labels[0] if False else ""}
-{verdict_label}
-{conf_label}
+### Market Data
+{market_text}
+
+### Library Insights
+{rag_text}
+
+### Task
+Provide analysis in this exact format:
+
+{verdict_fmt}
+{conf_fmt}
 **Key Reason:** One sentence
 
 **Analysis:**
-- Bull case:
-- Bear case:
+- Bull case (library-backed):
+- Bear case (library-backed):
 
 **Action:**
 - Recommendation:
-- Stop/target:
+- Suggested stop/target:"""
 
-"""
-    return system, user_prompt
+    log.info(f"  Prompt built: market={len(market_text)} rag={len(rag_text)} total={len(user)}")
+
+    # 4. Call cloud API
+    try:
+        reply, used_model = cloud_completion(
+            [{"role": "system", "content": system},
+             {"role": "user", "content": user}],
+            api_model, api_url, api_key, max_tokens=800, temp=0.2
+        )
+        log.info(f"  Reply: {len(reply)} chars")
+        return reply + f"\n\n---\n*Analyzed via {used_model}*"
+    except Exception as e:
+        log.error(f"  Cloud API error: {e}")
+        return f"**Error:** {e}"
 
 @app.route("/api/analyze", methods=["POST"])
 def analyze():
@@ -214,28 +246,21 @@ def analyze():
     lang = data.get("lang", "en")
     if isinstance(tickers, str):
         tickers = [t.strip().upper() for t in tickers.replace(",", " ").split() if t.strip()]
-    if not tickers: return jsonify({"error": "tickers required"}), 400
+    if not tickers:
+        return jsonify({"error": "tickers required"}), 400
     aid = uuid.uuid4().hex[:8]
     cfg = load_cfg()
     m = cfg.get("model", {})
     is_cloud = m.get("api_url") and m.get("api_key")
+    log.info(f"=== Analyze {aid}: tickers={tickers} lang={lang} mode={'cloud' if is_cloud else 'local'} ===")
 
     try:
         if is_cloud:
-            api_url = m["api_url"]
-            api_key = m["api_key"]
-            api_model = m.get("api_model", "deepseek-v4-flash")
-
-            system, user = build_analysis_prompt(tickers, cfg)
-            resp = cloud_completion(
-                [{"role": "system", "content": system},
-                 {"role": "user", "content": user}],
-                api_model, api_url, api_key,
-                max_tokens=800, temp=0.2
-            )
-            result = resp["choices"][0]["message"]["content"]
-            model_used = resp.get("model", api_model)
-            output = result + f"\n\n---\n*Analyzed via {model_used}*"
+            outputs = []
+            for ticker in tickers:
+                result = cloud_analyze_ticker(ticker, lang, m["api_url"], m["api_key"], m.get("api_model", "deepseek-v4-flash"))
+                outputs.append(result)
+            output = "\n\n".join(outputs)
             status = "ok"
         else:
             r = subprocess.run([sys.executable, str(ANALYZE)] + tickers +
@@ -248,6 +273,7 @@ def analyze():
                  "time": datetime.now().isoformat(),
                  "status": status, "output": output}
         save_history(entry)
+        log.info(f"Result: {len(output)} chars, status={status}")
         return jsonify(entry)
     except subprocess.TimeoutExpired:
         entry = {"id": aid, "tickers": tickers, "lang": lang,
@@ -256,6 +282,7 @@ def analyze():
         save_history(entry)
         return jsonify(entry), 504
     except Exception as e:
+        log.error(f"Analyze error: {e}")
         return jsonify({"error": str(e)}), 500
 
 # ── History ──
@@ -271,7 +298,7 @@ def get_history_item(aid):
 
 # ── PDF ──
 @app.route("/api/pdf", methods=["POST"])
-def generate_pdf():
+def gen_pdf():
     d = request.json or {}
     content = d.get("content", "")
     tickers = d.get("tickers", "analysis")
@@ -284,7 +311,7 @@ def generate_pdf():
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     name = f"report_{ts}.pdf"
     fp = pdf_dir / name
-    safe = content.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\n","<br>")
+    safe = content.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
     h = f"""<!DOCTYPE html><html><meta charset="utf-8">
 <style>body{{font-family:sans-serif;margin:2cm;font-size:11pt;line-height:1.6}}
 h2{{color:#1a1a2e;border-bottom:2px solid #e94560}}</style>
@@ -292,6 +319,7 @@ h2{{color:#1a1a2e;border-bottom:2px solid #e94560}}</style>
 <p>{datetime.now().strftime('%Y-%m-%d %H:%M')} GMT+8</p>
 <pre style="white-space:pre-wrap;font-family:sans-serif">{safe}</pre></html>"""
     HTML(string=h).write_pdf(str(fp))
+    log.info(f"PDF generated: {name}")
     return jsonify({"name": name})
 
 @app.route("/api/reports")

@@ -1,8 +1,6 @@
 model:
-  context: 2048
-  gpu_layers: -1
-  max_tokens: 400
-  path: ~/Documents/llama-cpp-models/Phi-4-mini-instruct-Q4_K_M.gguf
-  temperature: 0.2
+  api_key: sk-c4b9fb1f762947308f65ce59820bb449
+  api_model: deepseek-v4-flash
+  api_url: https://api.deepseek.com/v1
 output:
   lang: en
